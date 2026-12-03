@@ -24,10 +24,9 @@ code[class*='language-'] {
 
 code[class*='language-'],
 pre[class*='language-'] {
-	color: var(--foreground) !important;
+	color: var(--fg-default) !important;
 	text-shadow: none !important;
-	font-family:
-		'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, monospace !important;
+	font-family: var(--font-mono) !important;
 	font-size: 14px;
 	text-shadow: none;
 	direction: ltr;
@@ -72,9 +71,7 @@ pre[class*='language-'] {
 
 /* The docs' code colors. Three hues, so a block reads at a glance:
    commands (`llama`, `curl`) in violet, names (flags, JSON and YAML keys)
-   in sky blue, values (strings, numbers) in orange -- the orange the
-   homepage terminal saves for its payload, whose violet this one echoes
-   too. Comments and punctuation recede. Each theme swaps only the
+   in sky blue, values (strings, numbers) in orange. Comments and punctuation recede. Each theme swaps only the
    variables. */
 :root {
 	/* sky-700, amber-700 -- orange-700 reads as red at this size -- and
@@ -83,7 +80,7 @@ pre[class*='language-'] {
 	--code-command: oklch(49.1% 0.15 292.581);
 	--code-name: oklch(50% 0.134 242.749);
 	--code-value: oklch(55.5% 0.163 48.998);
-	--code-dim: var(--muted-foreground);
+	--code-dim: var(--fg-muted);
 }
 
 .dark {
