@@ -23,6 +23,102 @@
 	--radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Site cards: Llama UI's card surface with a stronger edge. Tiles sit inside
+   them; in dark, a muted fill since the lifted surface glares. */
+:root {
+	--site-edge: oklch(0.86 0.007 250);
+	--site-line: var(--cool-gray-200);
+	--site-card: color-mix(in oklab, var(--surface-muted) 30%, transparent);
+	--site-tile: var(--surface-lifted);
+}
+
+.dark {
+	--site-edge: var(--white-a18);
+	--site-line: var(--white-a12);
+	--site-card: color-mix(in oklab, var(--surface-muted) 30%, transparent);
+	--site-tile: color-mix(in oklab, var(--surface-muted) 60%, transparent);
+}
+
+@utility site-card {
+	@apply card-surface;
+	--glass-background: var(--site-card);
+	--glass-edge: var(--site-edge);
+}
+
+@utility site-tile {
+	border: 1px solid var(--site-line);
+	background-color: var(--site-tile);
+	box-shadow: var(--elevation-control);
+}
+
+/* Entrance animations, staggered by `--unveil-step`. Plain CSS so they run
+   from the first paint; skipped after client-side navigation. */
+:root {
+	--unveil-duration: 700ms;
+	--unveil-stagger: 50ms;
+	--unveil-distance: 0.75rem;
+	--unveil-open: scale(0.96);
+}
+
+:root[data-navigated] {
+	--unveil-duration: 0ms;
+	--unveil-stagger: 0ms;
+}
+
+/* Set by a press during the entrance (app.html): fade the rest in at once. */
+:root[data-unveil-skipped] {
+	--unveil-stagger: 0ms;
+}
+
+:root[data-unveil-skipped] * {
+	--unveil-transform: none;
+}
+
+@utility unveil {
+	animation: unveil var(--unveil-duration) var(--ease-out-quint)
+		calc(var(--unveil-step, 0) * var(--unveil-stagger)) both;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation-name: unveil-fade;
+	}
+}
+
+@utility unveil-fade {
+	animation: unveil-fade var(--unveil-duration) var(--ease-out-quint)
+		calc(var(--unveil-step, 0) * var(--unveil-stagger)) both;
+}
+
+@keyframes unveil {
+	from {
+		transform: var(--unveil-transform, translateY(var(--unveil-distance)));
+		opacity: 0;
+	}
+}
+
+@keyframes unveil-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@utility figure-kicker {
+	color: var(--fg-muted);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+@utility inline-code {
+	border-radius: 0.375rem;
+	background-color: var(--surface-muted);
+	padding: 0.125rem 0.375rem;
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+	white-space: nowrap;
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
