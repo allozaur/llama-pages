@@ -20,6 +20,8 @@
 	"devDependencies": {
 		"@eslint/compat": "^2.0.3",
 		"@eslint/js": "^10.0.1",
+		"@ggml-org/llama-brand": "^0.1.0",
+		"@ggml-org/llama-ui": "^0.7.0",
 		"@lucide/svelte": "^1.7.0",
 		"@playwright/test": "^1.58.2",
 		"@sveltejs/adapter-static": "^3.0.10",
