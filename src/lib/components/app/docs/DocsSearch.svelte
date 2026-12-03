@@ -199,7 +199,7 @@
 					onclick={() => (searchState.open = false)}
 					onpointerenter={() => (active = i)}
 					class="flex flex-col gap-0.5 rounded-md px-3 py-2 {i === active
-						? 'bg-sidebar-accent text-sidebar-accent-foreground'
+						? 'bg-accent text-accent-foreground'
 						: ''}"
 				>
 					<span class="flex items-center gap-1.5 text-sm font-medium">
@@ -215,7 +215,9 @@
 					<span class="truncate text-xs text-foreground/50">
 						{#each result.fragment as part, j (j)}
 							{#if part.match}
-								<mark class="rounded-xs bg-transparent font-medium text-accent">{part.text}</mark>
+								<mark class="rounded-xs bg-transparent font-medium text-foreground"
+									>{part.text}</mark
+								>
 							{:else}
 								{part.text}
 							{/if}
