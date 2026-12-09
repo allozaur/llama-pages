@@ -36,7 +36,7 @@
 	>
 		{item.title}
 		{#if item.new}
-			<span class="ml-1 text-xs font-medium text-highlight">New</span>
+			<span class="ml-1 text-xs font-medium text-(--art-cinder)">New</span>
 		{/if}
 	</a>
 {/if}
