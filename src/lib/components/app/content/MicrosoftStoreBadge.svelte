@@ -110,7 +110,7 @@
 </ms-store-badge>
 
 <style>
-	/* The badge is 48px tall to match the site's size="lg" buttons (h-12)
+	/* The badge is 48px tall to match the hero's buttons (LANDING_CTA_CLASS)
 	   beside it; its large image is 104px by default. The width follows the
 	   artwork, since localized badges are wider than English's 161×44
 	   (German is 183×44).
