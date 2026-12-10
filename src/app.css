@@ -23,6 +23,191 @@
 	--radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Site cards: Llama UI's card surface with a stronger edge. Tiles sit inside
+   them; in dark, a muted fill since the lifted surface glares. */
+:root {
+	--site-edge: oklch(0.86 0.007 250);
+	--site-line: var(--cool-gray-200);
+	--site-card: color-mix(in oklab, var(--surface-muted) 30%, transparent);
+	--site-tile: var(--surface-lifted);
+}
+
+.dark {
+	--site-edge: var(--white-a18);
+	--site-line: var(--white-a12);
+	--site-card: color-mix(in oklab, var(--surface-muted) 30%, transparent);
+	--site-tile: color-mix(in oklab, var(--surface-muted) 60%, transparent);
+}
+
+@utility site-card {
+	@apply card-surface;
+	--glass-background: var(--site-card);
+	--glass-edge: var(--site-edge);
+}
+
+/* The hero's sky, for the sections that follow its look. */
+@utility sky-panel {
+	background-image: var(--gradient-day-sky);
+
+	&:where(.dark, .dark *) {
+		background-image: var(--gradient-night-sky);
+	}
+}
+
+@utility site-tile {
+	border: 1px solid var(--site-line);
+	background-color: var(--site-tile);
+	box-shadow: var(--elevation-control);
+}
+
+/* Entrance animations, staggered by `--unveil-step`. Plain CSS so they run
+   from the first paint; skipped after client-side navigation. */
+:root {
+	--unveil-duration: 700ms;
+	--unveil-stagger: 50ms;
+	--unveil-distance: 0.75rem;
+	--unveil-open: scale(0.96);
+}
+
+:root[data-navigated] {
+	--unveil-duration: 0ms;
+	--unveil-stagger: 0ms;
+}
+
+/* A section the homepage's hero story tells where it shows (the media query
+   and OS of LandingHeroShot's styles): left out there. */
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+	[data-os='mac'] .told-in-story {
+		display: none;
+	}
+
+	[data-os='mac'] .in-story {
+		display: block;
+	}
+}
+
+/* The story's own sections (LandingHeroShot's chapters): only there, on
+   two grays just off the page, towards Llama UI's muted surface. */
+:root {
+	--surface-story: color-mix(in oklab, var(--surface-muted) 30%, var(--surface-page));
+	--surface-story-light: color-mix(in oklab, var(--surface-muted) 15%, var(--surface-page));
+}
+
+.in-story {
+	display: none;
+}
+
+/* The header's buttons blur what's behind them (Llama UI's ghost buttons),
+   which shows as a box once the header floats over the page: only while
+   hovered, focused or open. */
+.site-header-bar :is(a, button):not(:hover, :focus-visible, [aria-expanded='true']) {
+	backdrop-filter: none;
+}
+
+/* The header on the homepage, from its hero story down (LandingHeroShot sets
+   these): it scrolls away with the page (`flow`, by --header-shift), stays
+   out of view (`hidden`), or slides back in, over the page on frosted glass,
+   when the page is scrolled up (`shown`). */
+:root[data-story-header] .site-header-bar {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	translate: 0 var(--header-shift, 0);
+}
+
+:root:is([data-story-header='hidden'], [data-story-header='shown']) .site-header-bar {
+	background: color-mix(in oklab, var(--surface-page) 80%, transparent);
+	backdrop-filter: blur(12px);
+	transition: translate 300ms var(--ease-out-quint);
+}
+
+:root[data-story-header='hidden'] .site-header-bar {
+	translate: 0 -100%;
+}
+
+:root[data-story-header='shown'] .site-header-bar {
+	translate: 0;
+}
+
+/* Set by a press during the entrance, or with the above (app.html): fade the
+   rest in at once. */
+:root[data-unveil-skipped] {
+	--unveil-stagger: 0ms;
+}
+
+:root[data-unveil-skipped] * {
+	--unveil-transform: none;
+}
+
+/* `backwards`, not `both`: the keyframes only set the start, so nothing is
+   held once an entrance ends, and the element leaves its compositing layer
+   (WebKit could flash held layers when a later animation started). */
+@utility unveil {
+	animation: unveil var(--unveil-duration) var(--ease-out-quint)
+		calc(var(--unveil-step, 0) * var(--unveil-stagger)) backwards;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation-name: unveil-fade;
+	}
+}
+
+@utility unveil-fade {
+	animation: unveil-fade var(--unveil-duration) var(--ease-out-quint)
+		calc(var(--unveil-step, 0) * var(--unveil-stagger)) backwards;
+}
+
+@keyframes unveil {
+	from {
+		transform: var(--unveil-transform, translateY(var(--unveil-distance)));
+		opacity: 0;
+	}
+}
+
+@keyframes unveil-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Client-side navigation: the old page fades out quickly, the new one in at
+   the entrance's pace. */
+:root {
+	--route-fade-out: 150ms;
+	--route-fade-in: 500ms;
+}
+
+::view-transition-old(root) {
+	animation: route-fade-out var(--route-fade-out) var(--ease-out-quint) both;
+}
+
+::view-transition-new(root) {
+	animation: unveil-fade var(--route-fade-in) var(--ease-out-quint) var(--route-fade-out) both;
+}
+
+@keyframes route-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@utility figure-kicker {
+	color: var(--fg-muted);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+@utility inline-code {
+	border-radius: 0.375rem;
+	background-color: var(--surface-muted);
+	padding: 0.125rem 0.375rem;
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+	white-space: nowrap;
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
