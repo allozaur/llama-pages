@@ -126,6 +126,11 @@ export const catalog = data as Catalog;
 // authored order, since it's served verbatim as the API.
 export const families: Family[] = [...catalog].sort((a, b) => b.released.localeCompare(a.released));
 
+// A size's parameter count alone, e.g. "3B" for "3B Reasoning".
+export function paramsFor(size: Size): string {
+	return size.params?.match(/^E?[\d.]+[BM](?:-A[\d.]+B)?/)?.[0] ?? size.params;
+}
+
 // URL-safe id for a family name, e.g. "Qwen 3.6" → "qwen-3-6". Lossy but stable,
 // and unique across the catalog since family names are.
 export function slugify(family: string): string {
