@@ -5,7 +5,7 @@
 	import LandingSectionHeader from './LandingSectionHeader.svelte';
 	import { ModelFamilyCard, summarizeSizes } from '@ggml-org/llama-ui';
 	import { resolve } from '$app/paths';
-	import { families, minMemGB, paramsFor, slugify } from '$lib/catalog';
+	import { families, makerOrgFor, minMemGB, paramsFor, slugify } from '$lib/catalog';
 	import { LANDING_PICKS } from '$lib/constants';
 
 	// From the catalog, so it can't drift from what the app decides.
@@ -30,7 +30,7 @@
 				href={resolve(`/models/${slugify(p.f.name)}`)}
 				memGb={minMemGB(p.f)}
 				name={p.f.name}
-				org="ggml-org"
+				org={makerOrgFor(p.f) ?? 'ggml-org'}
 				sizes={summarizeSizes(p.f.sizes.map(paramsFor))}
 			/>
 		{/each}
