@@ -83,12 +83,12 @@
 <DocsSearch />
 
 <!-- Same content column as the header and the rest of the site
-     (`max-w-6xl`, `px-6 md:px-12`, per llama-design), so the sidebar lines up
+     (`max-w-layout`, `px-6 md:px-12`, per llama-design), so the sidebar lines up
      under the logo instead of hugging the window edge. Two columns: the page
      nav and the article -- no third "on this page" column, which would
      squeeze the article and its code blocks. -->
 <div
-	class="relative mx-auto grid w-full max-w-6xl grid-cols-1 px-6 md:px-12 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14"
+	class="relative mx-auto grid w-full max-w-layout grid-cols-1 px-6 md:px-12 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14"
 >
 	<!-- The site header isn't sticky (it scrolls away), so the sidebar sticks
 	     to the very top of the viewport. -->

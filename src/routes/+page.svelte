@@ -68,6 +68,7 @@
 		LANDING_EXAMPLE_MODEL,
 		LANDING_EXAMPLE_MODEL_GB,
 		LANDING_EXAMPLE_MODEL_SIZE,
+		LANDING_HERO_CHAPTERS,
 		LANDING_HERO_UNVEIL,
 		LANDING_MENU_INSTALLED,
 		LANDING_PICKS,
@@ -114,11 +115,13 @@
 	// The chips' gap (gap-1.5), for where each chip's middle is.
 	const CHIP_GAP = 6;
 
-	let wiresWidth = $state(0);
+	// The wires' box's width: in the Lightweight section, and in the hero
+	// story's chapter (`glass`).
+	let wiresWidths = $state([0, 0]);
 
 	// The wires as the borders draw them, in pixels, from each tool down to
 	// the model: what the glow runs along.
-	const wires = $derived.by(() => {
+	function wiresFor(wiresWidth: number) {
 		const chip = (wiresWidth - 2 * CHIP_GAP) / 6;
 		const mid = wiresWidth / 2;
 
@@ -127,7 +130,7 @@
 			`M${mid + 0.5} 0V${WIRES_HEIGHT}`,
 			`M${wiresWidth - chip - 0.5} 0V${TURN_Y}H${mid + LANDING_OFFSET}V${WIRES_HEIGHT}`
 		];
-	});
+	}
 </script>
 
 <svelte:head>
@@ -222,28 +225,308 @@
 {/snippet}
 
 <!-- A fact: its drawing on a card, hidden from screen readers as the text
-     says it, and its words under it. `framed` sets the drawing on a tile. -->
-{#snippet fact(title: string, body: string, art: Snippet, framed: boolean)}
-	<div class="flex flex-col gap-5">
-		<div
-			aria-hidden="true"
-			class={[
-				'site-card flex h-60 items-center justify-center rounded-xl text-xs',
-				framed ? 'p-4' : 'p-6'
-			]}
-		>
-			{#if framed}
-				<span class="w-full rounded-lg site-tile p-3">{@render art()}</span>
-			{:else}
-				{@render art()}
-			{/if}
+     says it, and its words under it. `framed` sets the drawing on a tile.
+     Or, in a chapter of the hero story (`glass`), a card with the words over the
+     drawing. -->
+{#snippet fact(title: string, body: string, art: Snippet, framed: boolean, glass: boolean)}
+	{#if glass}
+		<div class="site-card flex flex-col gap-6 rounded-xl p-5">
+			<div>
+				<h3 class="font-semibold">{title}</h3>
+				<p class="mt-1 text-sm leading-relaxed text-foreground/70">{body}</p>
+			</div>
+			<div aria-hidden="true" class="mt-auto text-xs">{@render art()}</div>
 		</div>
-		<div class="px-1">
-			<h3 class="font-semibold">{title}</h3>
-			<p class="mt-1 leading-relaxed text-foreground/70">{body}</p>
+	{:else}
+		<div class="flex flex-col gap-5">
+			<div
+				aria-hidden="true"
+				class={[
+					'site-card flex h-60 items-center justify-center rounded-xl text-xs',
+					framed ? 'p-4' : 'p-6'
+				]}
+			>
+				{#if framed}
+					<span class="w-full rounded-lg site-tile p-3">{@render art()}</span>
+				{:else}
+					{@render art()}
+				{/if}
+			</div>
+			<div class="px-1">
+				<h3 class="font-semibold">{title}</h3>
+				<p class="mt-1 leading-relaxed text-foreground/70">{body}</p>
+			</div>
 		</div>
+	{/if}
+{/snippet}
+
+<!-- A model's settings as Llama picks them for your computer: each with
+     the value it chose, among the choices where there are some, or
+     switched on. The picks and switches glow softly, one setting after
+     another. -->
+{#snippet settingsCard()}
+	<div class="site-card flex flex-col gap-4 rounded-2xl p-5 shadow-xl">
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+			<!-- Header: which model, and that the work is done. -->
+			{@render modelName(LANDING_EXAMPLE_MODEL, 'text-sm font-medium')}
+			<!-- Llama Sans glyph U+E001, the icon's form for running text. -->
+			<span class="text-xs text-muted-foreground">
+				Chosen by <span class="whitespace-nowrap">&#xE001; Llama,</span>
+				for your {@render macOr('computer')}
+			</span>
+		</div>
+
+		<!-- Two across: the ranges, then the switches stacked beside the last. -->
+		<ul class="grid grid-cols-2 gap-2.5">
+			{#each LANDING_TUNED as t, i (t.setting)}
+				<li
+					style:--row={i}
+					class={[
+						'flex flex-col gap-3 rounded-xl site-tile p-4',
+						t.choices && t !== LANDING_TUNED[0] && t !== LANDING_TUNED[1] && 'row-span-2'
+					]}
+				>
+					<span class="flex items-center justify-between gap-2">
+						<span class="flex items-center gap-2 text-xs text-muted-foreground">
+							<t.icon aria-hidden="true" class="size-3.5 shrink-0" />
+							{t.setting}
+						</span>
+						{#if !t.choices}
+							<!-- A switch, on. -->
+							<span
+								aria-hidden="true"
+								class="tuned-glow flex h-4.5 w-8 shrink-0 items-center justify-end rounded-full bg-(--fill-info) p-0.5"
+							>
+								<span class="size-3.5 rounded-full bg-white shadow-sm"></span>
+							</span>
+						{/if}
+					</span>
+					{#if t.choices}
+						<span class="font-mono text-lg leading-none font-semibold">{t.value}</span>
+						<!-- The choices as a scale, lit up to the one picked. -->
+						<span aria-hidden="true" class="flex gap-1">
+							{#each t.choices as choice, j (choice)}
+								<span class="flex min-w-0 flex-1 flex-col gap-1.5">
+									<span
+										class={[
+											'h-1.5 rounded-full',
+											j === t.picked && 'tuned-glow',
+											j > (t.picked ?? 0) ? 'bg-foreground/10' : 'bg-(--fill-info)',
+											j < (t.picked ?? 0) && 'opacity-35'
+										]}
+									></span>
+									<span
+										class={[
+											'truncate font-mono text-[10px]',
+											j === t.picked ? 'text-(--fill-info)' : 'text-muted-foreground'
+										]}>{choice}</span
+									>
+								</span>
+							{/each}
+						</span>
+					{/if}
+					<span class="mt-auto text-xs leading-snug text-muted-foreground">{t.how}</span>
+				</li>
+			{/each}
+		</ul>
 	</div>
 {/snippet}
+
+<!-- What keeps Llama light, a card each (section 5): the app's size,
+     models stored once, and nothing loaded when idle. -->
+{#snippet lightFacts(glass: boolean)}
+	<!-- The app's size: its download turning into the app, as Finder shows them. -->
+	{#snippet file(name: string, size: string, icon: Snippet)}
+		<span class="flex w-24 flex-col items-center gap-2.5 text-center">
+			{@render icon()}
+			<span class="flex flex-col gap-0.5">
+				<span class="font-medium">{name}</span>
+				<span class="font-mono text-muted-foreground">{size}</span>
+			</span>
+		</span>
+	{/snippet}
+	{#snippet dmg()}
+		<span class="flex size-20 items-center justify-center">
+			<span class="flex size-15 items-center justify-center rounded-2xl site-tile shadow-md">
+				<Package class="size-7 text-muted-foreground" />
+			</span>
+		</span>
+	{/snippet}
+	{#snippet app()}
+		<img src={macAppIcon} alt="" class="size-20 drop-shadow-lg" />
+	{/snippet}
+	{#snippet sizeFigure()}
+		<div class="flex items-center justify-center gap-3">
+			{@render file('Llama.dmg', LANDING_APP_SIZE.download, dmg)}
+			<ArrowRight class="size-arrow mb-10 size-4 text-muted-foreground" />
+			{@render file('Llama.app', LANDING_APP_SIZE.installed, app)}
+		</div>
+	{/snippet}
+
+	<!-- Stored once: three tools pointing at a single model file. The
+	     connectors converge: the middle chip drops straight down, and the
+	     side chips drop, turn inward, and drop again just short of the
+	     middle line -- so all three land together near the file's center,
+	     which reads as "one shared file" rather than three separate slots,
+	     without any line crossing another (a bus joining all three did
+	     cross, where the middle drop ran through it).
+
+	     Drawn with absolutely positioned borders rather than a stretched
+	     SVG, so the lines stay 1px and line up with the chips exactly.
+	     The chips sit in a 3-column grid with a 6px gap (gap-1.5), so the
+	     side chips' centers are (100% - 12px) / 6 in from each edge. The
+	     side lines land 8px either side of center; the turn is 10px down.
+	     A glow runs along the wires, drawn over them in SVG. -->
+	{#snippet storageFigure()}
+		<div class="flex flex-col items-center">
+			<div class="grid w-full grid-cols-3 gap-1.5 text-center">
+				{#each LANDING_SHARED_BY as tool (tool.name)}
+					<span class="truncate rounded-md site-tile px-1 py-1">
+						{#if tool.product}<LlamaLockup product={tool.product} />{:else}{tool.name}{/if}
+					</span>
+				{/each}
+			</div>
+			<div aria-hidden="true" bind:clientWidth={wiresWidths[+glass]} class="relative h-7 w-full">
+				<!-- Left chip: down and right (└), then down (the 1px line
+				     starts on the turn's bottom border so the corner joins). -->
+				<div
+					class="absolute top-0 right-[calc(50%+8px)] left-[calc((100%-12px)/6)] h-2.5 border-b border-l border-border"
+				></div>
+				<div class="absolute top-[9px] right-[calc(50%+8px)] bottom-0 w-px bg-border"></div>
+				<!-- Middle chip: straight down. -->
+				<div class="absolute inset-y-0 left-1/2 w-px bg-border"></div>
+				<!-- Right chip: the mirror image of the left one. -->
+				<div
+					class="absolute top-0 right-[calc((100%-12px)/6)] left-[calc(50%+8px)] h-2.5 border-r border-b border-border"
+				></div>
+				<div class="absolute top-[9px] bottom-0 left-[calc(50%+8px)] w-px bg-border"></div>
+				<!-- A glow running along each wire in turn, over the borders. -->
+				{#if wiresWidths[+glass]}
+					<svg
+						viewBox="0 0 {wiresWidths[+glass]} {WIRES_HEIGHT}"
+						class="storage-glow absolute inset-0 hidden size-full overflow-visible text-(--fill-info)"
+						fill="none"
+					>
+						{#each wiresFor(wiresWidths[+glass]) as d, i (i)}
+							<path
+								{d}
+								style:--wire-delay="{i * STORAGE_WIRE_STAGGER_MS}ms"
+								pathLength="1"
+								stroke="currentColor"
+								stroke-width="1.5"
+							/>
+						{/each}
+					</svg>
+				{/if}
+			</div>
+			<!-- Full width, spanning the three tools above: the model
+			     and where it lives on the left, its size on disk on the right,
+			     on the name's line. Same border and fill as the chips: the
+			     layout and connectors already say which one is the file. -->
+			<span class="flex w-full items-center gap-3 rounded-md site-tile py-1.5 pr-3 pl-2.5">
+				<span class="[&_svg]:size-4">
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					{@html logoFor(LANDING_EXAMPLE_MODEL.brand)}
+				</span>
+				<span class="min-w-0 flex-1">
+					<span class="flex items-baseline justify-between gap-3 text-sm">
+						<span class="flex items-center gap-1.5 font-medium">
+							{LANDING_EXAMPLE_MODEL.name}
+							{@render paramsChip(LANDING_EXAMPLE_MODEL.params)}
+						</span>
+						<span class="font-mono">{LANDING_EXAMPLE_MODEL_SIZE}</span>
+					</span>
+					<span class="block text-muted-foreground">In the Hugging Face cache</span>
+				</span>
+			</span>
+		</div>
+	{/snippet}
+
+	<!-- Idle: memory over time. Nothing, then a request loads the model,
+	     it's used, sits idle for 5 minutes, and is unloaded.
+
+	     Each stretch is labeled inside itself rather than on an axis below,
+	     so there's nothing to match up. "In use" and "idle" hold the same
+	     memory, so they share one solid edge and are told apart by fill
+	     alone: idle is paler. Not a dashed edge for idle -- in a chart,
+	     dashed reads as projected or not quite real, and the idle memory is
+	     as real as the in-use memory. In use, idle, and unloaded are equally
+	     wide, after a short unloaded lead-in: width is time, and nothing
+	     says any stage is the shorter. Together with the lead-in, the
+	     drawing is 40% unloaded, so it doesn't read as mostly loaded under
+	     a title that promises nothing loaded.
+	     The three stage labels share one weight -- they're peers.
+	     "Unloaded" sits down by its line rather than mid-height, since it
+	     has no block to sit in.
+	     No axis title ("memory used"): the block labels and the card's text
+	     already say what's up and what's down. The labels are positioned in
+	     % of the width, matching the chart's x coordinates out of 200 (20 =
+	     10%, 80 = 40%, 140 = 70%), and the chart is 112 units tall to match
+	     its 112px box (h-28), so y units are pixels. The line is 1px, like
+	     the page's other drawings, and sits on half-pixels (top 8.5,
+	     baseline 111.5) so it covers exactly one pixel row instead of
+	     blurring across two. The fills run to the box's bottom edge, under
+	     the baseline -- stopping at the line's center left them a
+	     half-line short of the baseline beside them. The plateau spans
+	     y 8-112, hence pt-2 on the block labels to center them in it, and
+	     bottom-1.5 on "Unloaded" (1px baseline + 5px gap). -->
+	{#snippet idleFigure()}
+		<div class="relative h-28 whitespace-nowrap">
+			<svg
+				viewBox="0 0 200 112"
+				preserveAspectRatio="none"
+				class="absolute inset-0 size-full text-(--fill-info)"
+				fill="none"
+			>
+				<path d="M20 112V8.5H80V112Z" class="fill-(--surface-info)" />
+				<path d="M80 112V8.5H140V112Z" class="fill-(--surface-info)" fill-opacity="0.45" />
+				<path
+					d="M0 111.5H20V8.5H140V111.5H200"
+					stroke="currentColor"
+					stroke-linejoin="round"
+					vector-effect="non-scaling-stroke"
+				/>
+			</svg>
+			<span
+				class="absolute inset-y-0 left-[10%] flex w-[30%] items-center justify-center pt-2 font-mono text-[10px] font-medium tracking-[0.06em] uppercase"
+				>In use</span
+			>
+			<span
+				class="absolute inset-y-0 left-[40%] flex w-[30%] items-center justify-center pt-2 font-mono text-[10px] font-medium tracking-[0.06em] uppercase"
+				>5 min idle</span
+			>
+			<span
+				class="absolute bottom-1.5 left-[70%] w-[30%] text-center font-mono text-[10px] font-medium tracking-[0.06em] text-muted-foreground uppercase"
+				>Unloaded</span
+			>
+		</div>
+	{/snippet}
+
+	{@render fact(
+		`${LANDING_APP_SIZE.installed} app`,
+		`A native Mac app, and just a ${LANDING_APP_SIZE.download} download — smaller than a photo.`,
+		sizeFigure,
+		false,
+		glass
+	)}
+	{@render fact(
+		'Each model stored once',
+		'Kept in the Hugging Face cache, shared with llama.cpp and other tools.',
+		storageFigure,
+		true,
+		glass
+	)}
+	{@render fact(
+		'Nothing loaded when idle',
+		'Models load when something asks for one and unload after 5 minutes idle.',
+		idleFigure,
+		true,
+		glass
+	)}
+{/snippet}
+
+<!-- The Lightweight chapter of the hero's story: the same cards, glass. -->
+{#snippet glassFacts()}{@render lightFacts(true)}{/snippet}
 
 <!-- A selling point after a muted check; `os` limits it (`data-os-only`). -->
 {#snippet checkItem(body: Snippet, os?: string)}
@@ -286,8 +569,8 @@
        has one.
      - Shapes: the design system's radii, cards `rounded-xl p-6`, panels
        inside them `rounded-lg`, chips and tiles `rounded-md`; no pills.
-     - Spacing: sections `py-20`, a section's header `mb-10` above its
-       content, an h2 or h3 `gap-4` above its text, cards `gap-4` apart.
+     - Spacing: sections `py-20` (`py-14` on phones), a section's header
+       `mb-10` (`mb-8`) above its content, an h2 or h3 `gap-4` above its text, cards `gap-4` apart.
      - Figures follow the design system's (Llama UI's Storybook ›
        Philosophy): mono kicker labels (`figure-kicker`: 11px, uppercase,
        tracked), wires with arrowheads, no pills. They stay in the neutral
@@ -297,7 +580,7 @@
        itself does: the bundle diagram's Llama strip, the "Auto" choices
        and the idle chart. Other blues are the app's own UI, inside the
        mockups, and the hero's sky. -->
-<main class="mx-auto w-full max-w-6xl px-6 md:px-12">
+<main class="mx-auto w-full max-w-layout px-6 md:px-12">
 	<!-- 1. Hero. The headline stays emotional and short; the subline does
 	     the explaining: what it physically is (a tiny menu bar app), what it
 	     does (runs models), and the two ways to use it (chat, other apps).
@@ -463,11 +746,18 @@
 	<!-- Everything below the hero waits for it to finish arriving (`unveil`,
 	     app.css), as the header does (root layout). -->
 	<div style:--unveil-step={LANDING_HERO_UNVEIL.page} class="unveil-fade">
+		<!-- The hero's story, a section a chapter, where it shows (Mac, md and
+		     up); elsewhere the sections it tells follow instead
+		     (`told-in-story`, app.css). -->
+		{#each LANDING_HERO_CHAPTERS as chapter, i (chapter.hash)}
+			<LandingHeroShot index={i} setup={settingsCard} light={glassFacts} />
+		{/each}
+
 		<!-- 3. The mental model, spelled out. Everyone knows OpenAI has an app
 		     for people (ChatGPT) and an API for apps; Llama has the same two
 		     halves, on your computer. This is the section that answers "how is
 		     a menu bar app a platform?". -->
-		<LandingSection>
+		<LandingSection class="told-in-story">
 			{#snippet title()}Like OpenAI, but on your {@render macOr('computer')}{/snippet}
 			{#snippet intro()}
 				OpenAI has ChatGPT to chat with and an API to build on. Llama gives you both, running on
@@ -603,7 +893,7 @@
 		     made it slightly narrower, which read as a mistake). The text
 		     column's right padding keeps it clear of the card. -->
 		<LandingSection
-			class="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-4"
+			class="told-in-story grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-4"
 			headerClass="md:pr-8"
 			kicker="Set up for you"
 		>
@@ -619,75 +909,7 @@
 				Know what you're doing? Every llama.cpp setting is still there, in one plain-text file.
 			{/snippet}
 
-			<!-- A model's settings as Llama picks them for your computer: each with
-			     the value it chose, among the choices where there are some, or
-			     switched on. The picks and switches glow softly, one setting after
-			     another. -->
-			<div class="site-card flex flex-col gap-4 rounded-2xl p-5 shadow-xl">
-				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
-					<!-- Header: which model, and that the work is done. -->
-					{@render modelName(LANDING_EXAMPLE_MODEL, 'text-sm font-medium')}
-					<!-- Llama Sans glyph U+E001, the icon's form for running text. -->
-					<span class="text-xs text-muted-foreground">
-						Chosen by <span class="whitespace-nowrap">&#xE001; Llama,</span>
-						for your {@render macOr('computer')}
-					</span>
-				</div>
-
-				<!-- Two across: the ranges, then the switches stacked beside the last. -->
-				<ul class="grid grid-cols-2 gap-2.5">
-					{#each LANDING_TUNED as t, i (t.setting)}
-						<li
-							style:--row={i}
-							class={[
-								'flex flex-col gap-3 rounded-xl site-tile p-4',
-								t.choices && t !== LANDING_TUNED[0] && t !== LANDING_TUNED[1] && 'row-span-2'
-							]}
-						>
-							<span class="flex items-center justify-between gap-2">
-								<span class="flex items-center gap-2 text-xs text-muted-foreground">
-									<t.icon aria-hidden="true" class="size-3.5 shrink-0" />
-									{t.setting}
-								</span>
-								{#if !t.choices}
-									<!-- A switch, on. -->
-									<span
-										aria-hidden="true"
-										class="tuned-glow flex h-4.5 w-8 shrink-0 items-center justify-end rounded-full bg-(--fill-info) p-0.5"
-									>
-										<span class="size-3.5 rounded-full bg-white shadow-sm"></span>
-									</span>
-								{/if}
-							</span>
-							{#if t.choices}
-								<span class="font-mono text-lg leading-none font-semibold">{t.value}</span>
-								<!-- The choices as a scale, lit up to the one picked. -->
-								<span aria-hidden="true" class="flex gap-1">
-									{#each t.choices as choice, j (choice)}
-										<span class="flex min-w-0 flex-1 flex-col gap-1.5">
-											<span
-												class={[
-													'h-1.5 rounded-full',
-													j === t.picked && 'tuned-glow',
-													j > (t.picked ?? 0) ? 'bg-foreground/10' : 'bg-(--fill-info)',
-													j < (t.picked ?? 0) && 'opacity-35'
-												]}
-											></span>
-											<span
-												class={[
-													'truncate font-mono text-[10px]',
-													j === t.picked ? 'text-(--fill-info)' : 'text-muted-foreground'
-												]}>{choice}</span
-											>
-										</span>
-									{/each}
-								</span>
-							{/if}
-							<span class="mt-auto text-xs leading-snug text-muted-foreground">{t.how}</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
+			{@render settingsCard()}
 		</LandingSection>
 
 		<!-- 5. Lightweight. The sharpest contrast with every alternative. The
@@ -703,7 +925,7 @@
 		     isn't a 1 MB download and keeps models loaded by default. Linux has
 		     no app, and like the hero shot, a section about the Mac app's files
 		     (Llama.dmg, Llama.app) would only confuse there. -->
-		<LandingSection data-os-only="mac other" kicker="Lightweight">
+		<LandingSection class="told-in-story" data-os-only="mac other" kicker="Lightweight">
 			{#snippet title()}{@render emphasis('Light enough', "to forget it's there")}{/snippet}
 			<!-- The intro names the worry (local AI is heavy) rather than listing
 			     the cards, so it doesn't read as the cards' titles said twice. -->
@@ -718,191 +940,7 @@
 			     point anyway -- models are the heavy part, and other apps keep
 			     their own copies. -->
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<!-- The app's size: its download turning into the app, as Finder shows them. -->
-				{#snippet file(name: string, size: string, icon: Snippet)}
-					<span class="flex w-24 flex-col items-center gap-2.5 text-center">
-						{@render icon()}
-						<span class="flex flex-col gap-0.5">
-							<span class="font-medium">{name}</span>
-							<span class="font-mono text-muted-foreground">{size}</span>
-						</span>
-					</span>
-				{/snippet}
-				{#snippet dmg()}
-					<span class="flex size-20 items-center justify-center">
-						<span class="flex size-15 items-center justify-center rounded-2xl site-tile shadow-md">
-							<Package class="size-7 text-muted-foreground" />
-						</span>
-					</span>
-				{/snippet}
-				{#snippet app()}
-					<img src={macAppIcon} alt="" class="size-20 drop-shadow-lg" />
-				{/snippet}
-				{#snippet sizeFigure()}
-					<div class="flex items-center justify-center gap-3">
-						{@render file('Llama.dmg', LANDING_APP_SIZE.download, dmg)}
-						<ArrowRight class="size-arrow mb-10 size-4 text-muted-foreground" />
-						{@render file('Llama.app', LANDING_APP_SIZE.installed, app)}
-					</div>
-				{/snippet}
-
-				<!-- Stored once: three tools pointing at a single model file. The
-				     connectors converge: the middle chip drops straight down, and the
-				     side chips drop, turn inward, and drop again just short of the
-				     middle line -- so all three land together near the file's center,
-				     which reads as "one shared file" rather than three separate slots,
-				     without any line crossing another (a bus joining all three did
-				     cross, where the middle drop ran through it).
-
-				     Drawn with absolutely positioned borders rather than a stretched
-				     SVG, so the lines stay 1px and line up with the chips exactly.
-				     The chips sit in a 3-column grid with a 6px gap (gap-1.5), so the
-				     side chips' centers are (100% - 12px) / 6 in from each edge. The
-				     side lines land 8px either side of center; the turn is 10px down.
-				     A glow runs along the wires, drawn over them in SVG. -->
-				{#snippet storageFigure()}
-					<div class="flex flex-col items-center">
-						<div class="grid w-full grid-cols-3 gap-1.5 text-center">
-							{#each LANDING_SHARED_BY as tool (tool.name)}
-								<span class="truncate rounded-md site-tile px-1 py-1">
-									{#if tool.product}<LlamaLockup product={tool.product} />{:else}{tool.name}{/if}
-								</span>
-							{/each}
-						</div>
-						<div aria-hidden="true" bind:clientWidth={wiresWidth} class="relative h-7 w-full">
-							<!-- Left chip: down and right (└), then down (the 1px line
-							     starts on the turn's bottom border so the corner joins). -->
-							<div
-								class="absolute top-0 right-[calc(50%+8px)] left-[calc((100%-12px)/6)] h-2.5 border-b border-l border-border"
-							></div>
-							<div class="absolute top-[9px] right-[calc(50%+8px)] bottom-0 w-px bg-border"></div>
-							<!-- Middle chip: straight down. -->
-							<div class="absolute inset-y-0 left-1/2 w-px bg-border"></div>
-							<!-- Right chip: the mirror image of the left one. -->
-							<div
-								class="absolute top-0 right-[calc((100%-12px)/6)] left-[calc(50%+8px)] h-2.5 border-r border-b border-border"
-							></div>
-							<div class="absolute top-[9px] bottom-0 left-[calc(50%+8px)] w-px bg-border"></div>
-							<!-- A glow running along each wire in turn, over the borders. -->
-							{#if wiresWidth}
-								<svg
-									viewBox="0 0 {wiresWidth} {WIRES_HEIGHT}"
-									class="storage-glow absolute inset-0 hidden size-full overflow-visible text-(--fill-info)"
-									fill="none"
-								>
-									{#each wires as d, i (i)}
-										<path
-											{d}
-											style:--wire-delay="{i * STORAGE_WIRE_STAGGER_MS}ms"
-											pathLength="1"
-											stroke="currentColor"
-											stroke-width="1.5"
-										/>
-									{/each}
-								</svg>
-							{/if}
-						</div>
-						<!-- Full width, spanning the three tools above: the model
-						     and where it lives on the left, its size on disk on the right,
-						     on the name's line. Same border and fill as the chips: the
-						     layout and connectors already say which one is the file. -->
-						<span class="flex w-full items-center gap-3 rounded-md site-tile py-1.5 pr-3 pl-2.5">
-							<span class="[&_svg]:size-4">
-								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-								{@html logoFor(LANDING_EXAMPLE_MODEL.brand)}
-							</span>
-							<span class="min-w-0 flex-1">
-								<span class="flex items-baseline justify-between gap-3 text-sm">
-									<span class="flex items-center gap-1.5 font-medium">
-										{LANDING_EXAMPLE_MODEL.name}
-										{@render paramsChip(LANDING_EXAMPLE_MODEL.params)}
-									</span>
-									<span class="font-mono">{LANDING_EXAMPLE_MODEL_SIZE}</span>
-								</span>
-								<span class="block text-muted-foreground">In the Hugging Face cache</span>
-							</span>
-						</span>
-					</div>
-				{/snippet}
-
-				<!-- Idle: memory over time. Nothing, then a request loads the model,
-				     it's used, sits idle for 5 minutes, and is unloaded.
-
-				     Each stretch is labeled inside itself rather than on an axis below,
-				     so there's nothing to match up. "In use" and "idle" hold the same
-				     memory, so they share one solid edge and are told apart by fill
-				     alone: idle is paler. Not a dashed edge for idle -- in a chart,
-				     dashed reads as projected or not quite real, and the idle memory is
-				     as real as the in-use memory. In use, idle, and unloaded are equally
-				     wide, after a short unloaded lead-in: width is time, and nothing
-				     says any stage is the shorter. Together with the lead-in, the
-				     drawing is 40% unloaded, so it doesn't read as mostly loaded under
-				     a title that promises nothing loaded.
-				     The three stage labels share one weight -- they're peers.
-				     "Unloaded" sits down by its line rather than mid-height, since it
-				     has no block to sit in.
-				     No axis title ("memory used"): the block labels and the card's text
-				     already say what's up and what's down. The labels are positioned in
-				     % of the width, matching the chart's x coordinates out of 200 (20 =
-				     10%, 80 = 40%, 140 = 70%), and the chart is 112 units tall to match
-				     its 112px box (h-28), so y units are pixels. The line is 1px, like
-				     the page's other drawings, and sits on half-pixels (top 8.5,
-				     baseline 111.5) so it covers exactly one pixel row instead of
-				     blurring across two. The fills run to the box's bottom edge, under
-				     the baseline -- stopping at the line's center left them a
-				     half-line short of the baseline beside them. The plateau spans
-				     y 8-112, hence pt-2 on the block labels to center them in it, and
-				     bottom-1.5 on "Unloaded" (1px baseline + 5px gap). -->
-				{#snippet idleFigure()}
-					<div class="relative h-28 whitespace-nowrap">
-						<svg
-							viewBox="0 0 200 112"
-							preserveAspectRatio="none"
-							class="absolute inset-0 size-full text-(--fill-info)"
-							fill="none"
-						>
-							<path d="M20 112V8.5H80V112Z" class="fill-(--surface-info)" />
-							<path d="M80 112V8.5H140V112Z" class="fill-(--surface-info)" fill-opacity="0.45" />
-							<path
-								d="M0 111.5H20V8.5H140V111.5H200"
-								stroke="currentColor"
-								stroke-linejoin="round"
-								vector-effect="non-scaling-stroke"
-							/>
-						</svg>
-						<span
-							class="absolute inset-y-0 left-[10%] flex w-[30%] items-center justify-center pt-2 font-mono text-[10px] font-medium tracking-[0.06em] uppercase"
-							>In use</span
-						>
-						<span
-							class="absolute inset-y-0 left-[40%] flex w-[30%] items-center justify-center pt-2 font-mono text-[10px] font-medium tracking-[0.06em] uppercase"
-							>5 min idle</span
-						>
-						<span
-							class="absolute bottom-1.5 left-[70%] w-[30%] text-center font-mono text-[10px] font-medium tracking-[0.06em] text-muted-foreground uppercase"
-							>Unloaded</span
-						>
-					</div>
-				{/snippet}
-
-				{@render fact(
-					`${LANDING_APP_SIZE.installed} app`,
-					`A native Mac app, and just a ${LANDING_APP_SIZE.download} download — smaller than a photo.`,
-					sizeFigure,
-					false
-				)}
-				{@render fact(
-					'Each model stored once',
-					'Kept in the Hugging Face cache, shared with llama.cpp and other tools.',
-					storageFigure,
-					true
-				)}
-				{@render fact(
-					'Nothing loaded when idle',
-					'Models load when something asks for one and unload after 5 minutes idle.',
-					idleFigure,
-					true
-				)}
+				{@render lightFacts(false)}
 			</div>
 		</LandingSection>
 
@@ -1136,8 +1174,8 @@
 		     page's end. `pb-60` (240px) leaves more room below than the 176px
 		     above the heading (the previous section's `py-20` plus this one's
 		     `pt-24`): about as much as above still felt like the page stopped
-		     short. -->
-		<section class="flex flex-col items-center gap-10 pt-24 pb-60 text-center">
+		     short. Phones get two thirds of the room above and half below. -->
+		<section class="flex flex-col items-center gap-10 pt-16 pb-30 text-center md:pt-24 md:pb-60">
 			<!-- Heading and subheading grouped with the same gap-4 as every other
 			     section's header, so they read as a pair rather than the subheading
 			     floating halfway between the heading and what follows. -->

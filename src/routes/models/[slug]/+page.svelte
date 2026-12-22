@@ -50,7 +50,7 @@
 </svelte:head>
 
 <Tooltip.Provider>
-	<main class="mx-auto flex w-full max-w-6xl flex-col gap-14 px-6 pt-8 pb-24 md:gap-16 md:px-12">
+	<main class="mx-auto flex w-full max-w-layout flex-col gap-14 px-6 pt-8 pb-24 md:gap-16 md:px-12">
 		<header class="flex flex-col gap-6">
 			<!-- pulled left so its arrow lines up with the avatar -->
 			<Button

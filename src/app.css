@@ -13,6 +13,8 @@
 @plugin '@tailwindcss/typography';
 
 @theme inline {
+	/* The site's column: the header and every page, 1216px at most (`max-w-layout`). */
+	--container-layout: 76rem;
 	--radius-2xl: calc(var(--radius) * 1.8);
 	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);
@@ -58,6 +60,66 @@
 :root[data-navigated] {
 	--unveil-duration: 0ms;
 	--unveil-stagger: 0ms;
+}
+
+/* A section the homepage's hero story tells where it shows (as
+   LandingHeroShot's storyShows has it: on a Mac, and on phones): left out
+   there. */
+@media (prefers-reduced-motion: no-preference) {
+	[data-os='mac'] .told-in-story {
+		display: none;
+	}
+
+	[data-os='mac'] .in-story {
+		display: block;
+	}
+
+	@media (width < 48rem) {
+		[data-os='other'] .told-in-story {
+			display: none;
+		}
+
+		[data-os='other'] .in-story {
+			display: block;
+		}
+	}
+}
+
+/* The story's own sections (LandingHeroShot's chapters): only there. */
+.in-story {
+	display: none;
+}
+
+/* The header's buttons blur what's behind them (Llama UI's ghost buttons),
+   which shows as a box once the header floats over the page: only while
+   hovered, focused or open. */
+.site-header-bar :is(a, button):not(:hover, :focus-visible, [aria-expanded='true']) {
+	backdrop-filter: none;
+}
+
+/* The header on the homepage, from its hero story down (LandingHeroShot sets
+   these): it scrolls away with the page (`flow`, by --header-shift), stays
+   out of view (`hidden`), or slides back in, over the page on frosted glass,
+   when the page is scrolled up (`shown`). */
+:root[data-story-header] .site-header-bar {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	translate: 0 var(--header-shift, 0);
+}
+
+:root:is([data-story-header='hidden'], [data-story-header='shown']) .site-header-bar {
+	background: color-mix(in oklab, var(--surface-page) 80%, transparent);
+	backdrop-filter: blur(12px);
+	transition: translate 300ms var(--ease-out-quint);
+}
+
+:root[data-story-header='hidden'] .site-header-bar {
+	translate: 0 -100%;
+}
+
+:root[data-story-header='shown'] .site-header-bar {
+	translate: 0;
 }
 
 /* Set by a press during the entrance, or with the above (app.html): fade the
