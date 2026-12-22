@@ -29,6 +29,8 @@
 	// than "your Mac". The switching is done with `data-os-only` (see
 	// app.css) rather than in Svelte, so the prerendered page never flashes
 	// the wrong OS's button before hydration.
+	import { Button } from '@ggml-org/llama-ui';
+	import { highlightCode } from '@ggml-org/llama-ui/code';
 	import {
 		ArrowDown,
 		ArrowRight,
@@ -58,13 +60,34 @@
 	import { resolve } from '$app/paths';
 	import appleIcon from '$lib/assets/apple-icon.svg?raw';
 	import { logoFor } from '$lib/assets/logos';
-	import windowsIcon from '$lib/assets/windows-icon.svg?raw';
 	import { families, minMemGB, slugify } from '$lib/catalog';
-	import { CopyButton, IntroVideoButton, Logo, MacStatusIcon, SfSymbol } from '$lib/components/app';
-	import { Button } from '$lib/components/ui/button';
-	import { SITE_DESCRIPTION, SITE_TITLE, WINDOWS_REPO_URL } from '$lib/constants';
-	import Prism from '$lib/prism';
+	import {
+		CopyButton,
+		IntroVideoButton,
+		Logo,
+		MacStatusIcon,
+		MicrosoftStoreBadge,
+		SfSymbol
+	} from '$lib/components/app';
+	import {
+		LLAMA_CPP_REPO_URL,
+		MACOS_REPO_URL,
+		SITE_DESCRIPTION,
+		SITE_TITLE,
+		WINDOWS_REPO_URL
+	} from '$lib/constants';
 	import type { Snippet } from 'svelte';
+
+	// -- "Open source" link -------------------------------------------------------
+	//
+	// The repo behind what each OS is offered (see the hero's reassurances).
+	// Switched with `data-os-only` (see app.css), so the prerendered page never
+	// flashes the wrong link.
+	const sourceRepos = [
+		{ os: 'mac other', url: MACOS_REPO_URL },
+		{ os: 'windows', url: WINDOWS_REPO_URL },
+		{ os: 'linux', url: LLAMA_CPP_REPO_URL }
+	];
 
 	// -- "Like OpenAI" clients ----------------------------------------------------
 	//
@@ -181,7 +204,7 @@
     "model": "ggml-org/gpt-oss-20b-GGUF:MXFP4",
     "messages": [{"role": "user", "content": "Hi!"}]
   }'`;
-	const API_CALL_HTML = Prism.highlight(API_CALL, Prism.languages.bash, 'bash');
+	const API_CALL_HTML = highlightCode(API_CALL, 'bash');
 
 	// -- Install commands ---------------------------------------------------------------
 	//
@@ -281,27 +304,19 @@
 	<!-- The download buttons, one per app, each shown on its own OS. Phones
 	     and unrecognized systems get both, so visitors learn what there is
 	     for their computer. Linux has no app yet and gets the CLI instead
-	     (see the hero). Each button opens its OS's download page, which
-	     starts the download and shows the setup steps (see
-	     routes/download). The Windows button names Windows 11 because the
-	     app doesn't install on Windows 10: on the button, the requirement
-	     can't be skimmed past, and it goes wherever the button goes (the
-	     closing call to action, and the "other" visitors who get both). -->
+	     (see the hero). The Mac button opens its download page, which starts
+	     the download and shows the setup steps (see routes/download); the
+	     Windows app comes from the Microsoft Store, whose badge downloads the
+	     Store's small installer (an .exe) on Windows and opens the listing
+	     elsewhere. The badge can't say Windows 11, so the reassurances line
+	     below does. -->
 	{#snippet downloadButtons()}
 		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="lg">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<span class="mb-0.5">{@html appleIcon}</span>
 			Download for Mac
 		</Button>
-		<Button
-			data-os-only="windows other"
-			href={resolve('/download/[os]', { os: 'windows' })}
-			size="lg"
-		>
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-			{@html windowsIcon}
-			Download for Windows 11
-		</Button>
+		<MicrosoftStoreBadge os="windows other" />
 	{/snippet}
 
 	<!-- A numbered marker, shared by the menu and the callouts so the two
@@ -356,7 +371,7 @@
 			<code class="min-w-0 flex-1 font-mono wrap-break-word text-foreground"
 				>{#each commandWords(text) as { kind, word }, i (i)}<span
 						class={{
-							'text-highlight': kind === 'program',
+							'text-(--fill-info)': kind === 'program',
 							'text-muted-foreground': kind === 'flag' || kind === 'pipe'
 						}}>{word}</span
 					>{/each}</code
@@ -556,7 +571,7 @@
 			By the <a
 				href="https://github.com/ggml-org/llama.cpp"
 				target="_blank"
-				rel="noreferrer"
+				rel="noopener"
 				class="underline">llama.cpp</a
 			> team and Hugging Face
 		</span>
@@ -591,7 +606,7 @@
 			     and how it works in under a minute, which the text and pictures
 			     can only describe. It replaced "View on GitHub" -- the repo is
 			     still a click away in the header, with its star count, and
-			     "Open source" sits right below. The video shows the Mac app, so
+			     "Open source" right below links to it. The video shows the Mac app, so
 			     Windows keeps the GitHub button (the Windows app's repo) until
 			     there's a Windows video: its app doesn't have everything the
 			     video shows yet. Linux gets neither: there's no Linux app. -->
@@ -600,7 +615,7 @@
 				data-os-only="windows"
 				href={WINDOWS_REPO_URL}
 				target="_blank"
-				rel="noreferrer"
+				rel="noopener"
 				size="lg"
 				variant="outline"
 			>
@@ -620,12 +635,32 @@
 		     source" reads as a private repo or beta, and "offline" is a fact
 		     that implies privacy without claiming it. (Downloading models
 		     still needs the internet; chat and the API don't.) The size is
-		     the Mac app's, so it's left out elsewhere. (Windows' requirement
-		     is on its button; see downloadButtons.) -->
+		     the Mac app's, so it's left out elsewhere. Windows 11 is named
+		     here because the Store badge can't carry it (the app doesn't
+		     install on Windows 10).
+		     "Open source" links to the source of what the visitor is offered,
+		     like the header's GitHub link: the Mac app's repo for Mac and
+		     everyone else, the Windows app's for Windows, and llama.cpp for
+		     Linux, which is offered the command-line install. It's the
+		     natural place to look for the repo, right under Download. Marked
+		     by an underline, like "llama.cpp" in the badge above, so it reads
+		     as a link without standing out from the list. -->
+		<!-- External GitHub URLs; resolve() is for the site's own routes. -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<p class="-mt-3 text-sm text-muted-foreground">
 			<span data-os-only="mac">1 MB download ·</span>
-			Free · Open source · Works offline
+			<span data-os-only="windows">Windows 11 ·</span>
+			Free ·
+			{#each sourceRepos as r (r.url)}<a
+					data-os-only={r.os}
+					href={r.url}
+					target="_blank"
+					rel="noopener"
+					class="underline">Open source</a
+				>{/each}
+			· Works offline
 		</p>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 		<!-- Linux's stand-in for the download buttons: the CLI, which is the
 		     honest next step rather than a dead end until there's an app. The
@@ -644,7 +679,7 @@
 					<a
 						href="https://github.com/ggml-org/llama.cpp/blob/master/docs/install.md"
 						target="_blank"
-						rel="noreferrer"
+						rel="noopener"
 						class="font-medium underline">Package managers</a
 					>
 				</span>
@@ -654,7 +689,7 @@
 					<a
 						href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md"
 						target="_blank"
-						rel="noreferrer"
+						rel="noopener"
 						class="font-medium underline">Follow instructions</a
 					>
 				</span>
@@ -700,7 +735,7 @@
 		     from the panel's edge. Only one picture shows (data-os-only), so the
 		     grid only ever holds the two. -->
 		<div
-			class="grid gap-6 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_15%_10%,#dcecfb_0%,transparent_55%),radial-gradient(ellipse_at_90%_95%,#e8f2fc_0%,transparent_50%),linear-gradient(160deg,#c4ddf6_0%,#d0e4f7_55%,#dfecf9_100%)] p-6 md:grid-cols-[1fr_21rem] md:items-center md:gap-x-10 md:p-12 dark:bg-[radial-gradient(ellipse_at_15%_10%,#22385c_0%,transparent_55%),radial-gradient(ellipse_at_90%_95%,#1e3752_0%,transparent_50%),linear-gradient(160deg,#152238_0%,#172a42_55%,#1a3049_100%)]"
+			class="grid gap-6 overflow-hidden rounded-2xl bg-(image:--gradient-day-sky) p-6 md:grid-cols-[1fr_21rem] md:items-center md:gap-x-10 md:p-12 dark:bg-(image:--gradient-night-sky)"
 		>
 			<!-- macOS menu bar. No background of its own: in current macOS the
 			     bar is transparent, with the icons straight on the wallpaper.
@@ -1010,7 +1045,7 @@
 					{@render paramsChip(EXAMPLE_MODEL.params)}
 				</span>
 				<span class="flex items-center gap-1.5 text-xs text-muted-foreground">
-					<Check class="size-3.5 text-highlight" />
+					<Check class="size-3.5 text-(--fill-info)" />
 					<!-- One span, so the flex gap doesn't also land between
 					     "your" and "Mac". -->
 					<span>Chosen by Llama, for your {@render macOr('computer')}</span>
@@ -1039,7 +1074,7 @@
 						     just noise when read aloud. -->
 						<span
 							aria-hidden="true"
-							class="shrink-0 rounded-full bg-highlight/10 px-2 py-0.5 text-[11px] font-medium text-highlight"
+							class="shrink-0 rounded-full bg-surface-info px-2 py-0.5 text-[11px] font-medium text-(--fill-info)"
 							>Auto</span
 						>
 					</li>
@@ -1194,7 +1229,7 @@
 			<svg
 				viewBox="0 0 200 112"
 				preserveAspectRatio="none"
-				class="absolute inset-0 size-full text-highlight"
+				class="absolute inset-0 size-full text-(--fill-info)"
 				fill="none"
 			>
 				<path d="M20 112V8.5H80V112Z" fill="currentColor" fill-opacity="0.22" />
@@ -1409,15 +1444,15 @@
 					</span>
 					<CopyButton text={API_CALL} what="code" class="p-2 text-white/45" />
 				</div>
-				<!-- `terminal-code` gives the tokens a palette made for panels that
-				     are dark in both themes (prism-theme.css).
+				<!-- `dark` gives the tokens code.css's dark colours, as the panel is
+				     dark in both themes.
 				     Kept to its line breaks, and scrolls sideways on phones rather
-				     than wrapping the JSON. The HTML is Prism's output for our own
-				     constant. -->
+				     than wrapping the JSON. The HTML is highlightCode's output for our
+				     own constant. -->
 				<!-- eslint-disable svelte/no-at-html-tags -->
-				<div class="terminal-code overflow-x-auto p-5">
+				<div class="dark overflow-x-auto p-5">
 					<p class="whitespace-pre">
-						<span class="mr-[1ch] text-accent select-none">$</span>{@html API_CALL_HTML}
+						<span class="mr-[1ch] text-white/45 select-none">$</span>{@html API_CALL_HTML}
 					</p>
 				</div>
 				<!-- eslint-enable svelte/no-at-html-tags -->
@@ -1501,13 +1536,13 @@
 								>
 							{/each}
 						</div>
-						<div class="flex rounded-lg border border-highlight/40 bg-highlight/10">
+						<div class="flex rounded-lg border border-line-info-soft bg-surface-info">
 							<span
-								class="my-3 flex items-center gap-1.5 border-r border-highlight/25 px-4 font-medium"
+								class="my-3 flex items-center gap-1.5 border-r border-line-info-soft px-4 font-medium"
 							>
 								<Logo --logo-height="0.625rem" /> Llama
 							</span>
-							<div class="flex flex-1 flex-col divide-y divide-highlight/25 px-3">
+							<div class="flex flex-1 flex-col divide-y divide-line-info-soft px-3">
 								{@render layerRows()}
 							</div>
 						</div>
