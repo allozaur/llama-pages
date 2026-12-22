@@ -13,6 +13,8 @@
 @plugin '@tailwindcss/typography';
 
 @theme inline {
+	/* The site's column: the header and every page, 1216px at most (`max-w-layout`). */
+	--container-layout: 76rem;
 	--radius-2xl: calc(var(--radius) * 1.8);
 	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);

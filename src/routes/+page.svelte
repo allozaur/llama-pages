@@ -580,7 +580,7 @@
        itself does: the bundle diagram's Llama strip, the "Auto" choices
        and the idle chart. Other blues are the app's own UI, inside the
        mockups, and the hero's sky. -->
-<main class="mx-auto w-full max-w-6xl px-6 md:px-12">
+<main class="mx-auto w-full max-w-layout px-6 md:px-12">
 	<!-- 1. Hero. The headline stays emotional and short; the subline does
 	     the explaining: what it physically is (a tiny menu bar app), what it
 	     does (runs models), and the two ways to use it (chat, other apps).
