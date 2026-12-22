@@ -62,15 +62,26 @@
 	--unveil-stagger: 0ms;
 }
 
-/* A section the homepage's hero story tells where it shows (the media query
-   and OS of LandingHeroShot's styles): left out there. */
-@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+/* A section the homepage's hero story tells where it shows (as
+   LandingHeroShot's storyShows has it: on a Mac, and on phones): left out
+   there. */
+@media (prefers-reduced-motion: no-preference) {
 	[data-os='mac'] .told-in-story {
 		display: none;
 	}
 
 	[data-os='mac'] .in-story {
 		display: block;
+	}
+
+	@media (width < 48rem) {
+		[data-os='other'] .told-in-story {
+			display: none;
+		}
+
+		[data-os='other'] .in-story {
+			display: block;
+		}
 	}
 }
 

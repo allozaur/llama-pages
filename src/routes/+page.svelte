@@ -569,8 +569,8 @@
        has one.
      - Shapes: the design system's radii, cards `rounded-xl p-6`, panels
        inside them `rounded-lg`, chips and tiles `rounded-md`; no pills.
-     - Spacing: sections `py-20`, a section's header `mb-10` above its
-       content, an h2 or h3 `gap-4` above its text, cards `gap-4` apart.
+     - Spacing: sections `py-20` (`py-14` on phones), a section's header
+       `mb-10` (`mb-8`) above its content, an h2 or h3 `gap-4` above its text, cards `gap-4` apart.
      - Figures follow the design system's (Llama UI's Storybook ›
        Philosophy): mono kicker labels (`figure-kicker`: 11px, uppercase,
        tracked), wires with arrowheads, no pills. They stay in the neutral
@@ -1174,8 +1174,8 @@
 		     page's end. `pb-60` (240px) leaves more room below than the 176px
 		     above the heading (the previous section's `py-20` plus this one's
 		     `pt-24`): about as much as above still felt like the page stopped
-		     short. -->
-		<section class="flex flex-col items-center gap-10 pt-24 pb-60 text-center">
+		     short. Phones get two thirds of the room above and half below. -->
+		<section class="flex flex-col items-center gap-10 pt-16 pb-30 text-center md:pt-24 md:pb-60">
 			<!-- Heading and subheading grouped with the same gap-4 as every other
 			     section's header, so they read as a pair rather than the subheading
 			     floating halfway between the heading and what follows. -->

@@ -230,12 +230,19 @@
 	const PROGRESS_TICK_MS = 100;
 	const SECOND_MS = 1000;
 
-	// Where the story shows: the style block's media query.
-	const STORY_MEDIA = '(min-width: 48rem) and (prefers-reduced-motion: no-preference)';
+	// Where the story shows, as app.css has it: with motion allowed, on a Mac,
+	// and on phones (below md), which tell as "other".
+	const MOTION_MEDIA = '(prefers-reduced-motion: no-preference)';
+	const MD_MEDIA = '(min-width: 48rem)';
 
-	// Whether the story shows, as its styles do: Mac, md and up, motion allowed.
-	const storyShows = () =>
-		document.documentElement.dataset.os === 'mac' && matchMedia(STORY_MEDIA).matches;
+	const storyShows = () => {
+		const { os } = document.documentElement.dataset;
+
+		return (
+			matchMedia(MOTION_MEDIA).matches &&
+			(os === 'mac' || (os === 'other' && !matchMedia(MD_MEDIA).matches))
+		);
+	};
 	// The site's header (+layout.svelte, app.css): it scrolls away as ever,
 	// then from the hero's banner down to the page's end it slides back in
 	// whenever the page is scrolled up, and stays up to the top.
@@ -295,10 +302,15 @@
 		}
 	}
 
-	// A chapter comes into view once its banner is all on screen (FULL: a
-	// hair under, for subpixel edges), and leaves once less than OUT is.
+	// A chapter comes into view once its banner is all on screen (FULL: a hair
+	// under, for subpixel edges), or fills FILL of the screen where it is about
+	// as tall, as on phones, and leaves once less than OUT is. Checked every
+	// STEP of the way in.
 	const FULL = 0.99;
+	const FILL = 0.8;
 	const OUT = 0.4;
+	const STEP = 0.05;
+	const STEPS = [...Array.from({ length: Math.round(1 / STEP) }, (_, i) => i * STEP), FULL];
 
 	$effect(() => {
 		if (!told || !panel) {
@@ -308,12 +320,16 @@
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				const ratio = entry.intersectionRatio;
+				const fills =
+					!!entry.rootBounds &&
+					entry.intersectionRect.height >=
+						Math.min(entry.boundingClientRect.height * FULL, entry.rootBounds.height * FILL);
 
-				inView = ratio >= FULL || (inView && ratio >= OUT);
+				inView = ratio >= FULL || fills || (inView && ratio >= OUT);
 				seen ||= inView;
 				untrack(follow);
 			},
-			{ threshold: [OUT, FULL] }
+			{ threshold: STEPS }
 		);
 
 		observer.observe(panel);
@@ -697,7 +713,7 @@
 <!-- 2. Hero shot: the Mac menu, the Windows tray flyout or, on Linux, a
      terminal, with numbered callouts. Or, with `index`, a chapter of the
      story under it, where the story shows (`in-story`, app.css). -->
-<section id={told?.hash} class={told ? 'in-story scroll-mt-24 py-8' : 'pb-24'}>
+<section id={told?.hash} class={told ? 'in-story scroll-mt-24 py-8' : 'pb-14 md:pb-24'}>
 	<!-- Linux's terminal is wider than the menus, so its two columns start at lg.
 	     One height for every OS: the Mac and Windows pictures, the tallest, get less padding.
 	     Linux's wider padding on the left puts its steps where the menus' sit. -->
@@ -709,16 +725,16 @@
 			data-scene={scene}
 			data-hub={hubStep}
 			class="hero-panel @container relative grid {told
-				? `h-[min(40rem,100dvh-10rem)] ${flipped ? '[--scene-l:0px] [--scene-r:calc(100%/3+4rem)] md:pr-[calc(100%/3+4.5rem)]' : '[--scene-l:calc(100%/3+4rem)] [--scene-r:0px] md:pr-2'}`
+				? `px-0 max-md:grid-rows-[auto_auto] md:h-[min(40rem,100dvh-10rem)] md:px-6 ${flipped ? '[--scene-l:0px] [--scene-r:calc(100%/3+4rem)] md:pr-[calc(100%/3+4.5rem)]' : '[--scene-l:calc(100%/3+4rem)] [--scene-r:0px] md:pr-2'}`
 				: 'rounded-2xl bg-(image:--gradient-day-sky) dark:bg-(image:--gradient-night-sky)'} unveil-fade grid-cols-1 gap-6 overflow-hidden p-6 md:min-h-136 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-10 md:p-12 in-data-[os=mac]:md:py-7 in-data-[os=windows]:md:py-7 in-data-[os=linux]:md:max-lg:grid-cols-1 in-data-[os=linux]:xl:pl-34"
 		>
 			<!-- The chapter's text, in a third of the banner: the left, or the right
-			     when `flipped`. -->
+			     when `flipped`; over the scene on phones. -->
 			{#if told}
 				<div
 					class={[
-						'absolute inset-y-0 z-1 flex w-1/3 flex-col justify-center gap-4 *:max-w-md',
-						flipped ? 'right-0 pl-8' : 'left-0 pr-8'
+						'z-1 flex flex-col justify-center gap-4 *:max-w-md md:absolute md:inset-y-0 md:w-1/3',
+						flipped ? 'md:right-0 md:pl-8' : 'md:left-0 md:pr-8'
 					]}
 				>
 					{#if told.kicker}<p class="figure-kicker">{told.kicker}</p>{/if}
@@ -733,7 +749,7 @@
 					{:else}
 						<h2 class="text-3xl leading-tight font-semibold tracking-tight">{told.title}</h2>
 					{/if}
-					<p class="text-lg leading-relaxed text-pretty">{told.body}</p>
+					<p class="text-base leading-relaxed text-pretty md:text-lg">{told.body}</p>
 				</div>
 			{/if}
 
@@ -768,7 +784,7 @@
 					aria-hidden="true"
 					style:--hero-zoom={told ? LANDING_HERO_STORY.zoom : undefined}
 					class="mac-picture {told
-						? 'md:col-start-2'
+						? 'col-start-1 row-start-2 md:col-start-2 md:row-start-auto'
 						: ''} flex w-75 flex-col gap-2.5 justify-self-center [zoom:var(--hero-zoom,1)] max-sm:[--hero-zoom:0.92] md:self-start lg:w-max"
 				>
 					<div
@@ -967,15 +983,18 @@
 			<!-- The chat's stories and its window; on the models' page, below the menu bar. -->
 			{#if told?.scene === 'chat' || told?.scene === 'hub'}
 				<div
-					data-os-only="mac"
-					class="hero-chat absolute top-9 right-(--scene-r) bottom-14 left-(--scene-l) flex flex-col gap-9 max-md:hidden"
+					data-os-only="mac other"
+					class="hero-chat col-start-1 row-start-2 flex h-[28rem] flex-col gap-4 md:absolute md:top-9 md:right-(--scene-r) md:bottom-14 md:left-(--scene-l) md:col-auto md:row-auto md:h-auto md:gap-9"
 				>
 					<!-- The stories to pick from, over the window while it shows the
 				     chat; the models' page keeps their room, so the window does
 				     not change size. -->
 					<div
 						aria-hidden="true"
-						class={['flex flex-none justify-center gap-2', scene !== 'chat' && 'invisible']}
+						class={[
+							'flex flex-none gap-2 overflow-x-auto [scrollbar-width:none] md:justify-center',
+							scene !== 'chat' && 'invisible'
+						]}
 					>
 						{#each LANDING_HERO_CHAT_STORIES as { label }, i (label)}
 							<Button
@@ -1003,9 +1022,9 @@
 			     and the apps' marks to pick it by. -->
 			{#if told?.scene === 'apps'}
 				<div
-					data-os-only="mac"
+					data-os-only="mac other"
 					aria-hidden="true"
-					class="hero-apps absolute top-14 right-(--scene-r) bottom-10 left-(--scene-l) flex flex-col items-center gap-5 max-md:hidden"
+					class="hero-apps col-start-1 row-start-2 flex h-[30rem] flex-col items-center gap-5 [zoom:0.75] md:absolute md:top-14 md:right-(--scene-r) md:bottom-10 md:left-(--scene-l) md:col-auto md:row-auto md:h-auto md:[zoom:1]"
 				>
 					<div bind:this={apps} style:--widest="{widest}px" class="group relative w-full flex-1">
 						{#each API_APPS as app, i (app.name)}
@@ -1056,7 +1075,7 @@
 
 			<!-- The setup scene: a model's settings as Llama picks them. -->
 			{#if told?.scene === 'setup'}
-				<div data-os-only="mac" class="hero-setup hero-still max-md:hidden">
+				<div data-os-only="mac other" class="hero-setup hero-still">
 					<div class="w-full max-w-lg">{@render setup?.()}</div>
 				</div>
 			{/if}
@@ -1064,8 +1083,8 @@
 			<!-- The light scene: what keeps Llama light, the last card under
 			     the other two. -->
 			{#if told?.scene === 'light'}
-				<div data-os-only="mac" class="hero-light hero-still max-md:hidden">
-					<div class="grid w-full max-w-2xl grid-cols-2 gap-4 *:last:col-span-2">
+				<div data-os-only="mac other" class="hero-light hero-still">
+					<div class="grid w-full max-w-2xl gap-4 sm:grid-cols-2 sm:*:last:col-span-2">
 						{@render light?.()}
 					</div>
 				</div>
@@ -1122,13 +1141,21 @@
 	}
 
 	/* The scenes with nothing to play: their cards in the middle of the
-	   banner's other two thirds. */
+	   banner's other two thirds; under the text on phones. */
 	.hero-still {
-		position: absolute;
-		inset: 3.5rem var(--scene-r) 2.5rem var(--scene-l);
 		display: flex;
+		grid-row-start: 2;
+		grid-column-start: 1;
 		align-items: center;
 		justify-content: center;
+	}
+
+	@media (min-width: 48rem) {
+		.hero-still {
+			position: absolute;
+			grid-area: auto;
+			inset: 3.5rem var(--scene-r) 2.5rem var(--scene-l);
+		}
 	}
 
 	/* Llama's tooltip, macOS's: dark glass with an arrow up to its item. */
