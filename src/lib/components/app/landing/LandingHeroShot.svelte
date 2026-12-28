@@ -703,7 +703,7 @@
 			data-hub={hubStep}
 			class="hero-panel @container relative grid {told
 				? `px-0 max-md:grid-rows-[auto_auto] md:h-[min(40rem,100dvh-10rem)] md:px-6 ${flipped ? '[--scene-l:0px] [--scene-r:calc(100%/3+4rem)] md:pr-[calc(100%/3+4.5rem)]' : '[--scene-l:calc(100%/3+4rem)] [--scene-r:0px] md:pr-2'}`
-				: 'rounded-2xl bg-(image:--gradient-day-sky) dark:bg-(image:--gradient-night-sky)'} unveil-fade grid-cols-1 gap-6 overflow-hidden p-6 md:min-h-136 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-10 md:p-12 in-data-[os=mac]:md:py-7 in-data-[os=windows]:md:py-7 in-data-[os=linux]:md:max-lg:grid-cols-1 in-data-[os=linux]:xl:pl-34"
+				: 'overflow-hidden rounded-2xl bg-(image:--gradient-day-sky) dark:bg-(image:--gradient-night-sky)'} unveil-fade grid-cols-1 gap-6 p-6 md:min-h-136 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-10 md:p-12 in-data-[os=mac]:md:py-7 in-data-[os=windows]:md:py-7 in-data-[os=linux]:md:max-lg:grid-cols-1 in-data-[os=linux]:xl:pl-34"
 		>
 			<!-- The chapter's text, in a third of the banner: the left, or the right
 			     when `flipped`; over the scene on phones. -->
