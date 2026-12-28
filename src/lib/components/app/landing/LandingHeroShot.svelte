@@ -11,6 +11,7 @@
 	import LandingHeroAppPicture from './LandingHeroAppPicture.svelte';
 	import LandingHeroChat from './LandingHeroChat.svelte';
 	import LandingHeroCursor, { type HeroCursor } from './LandingHeroCursor.svelte';
+	import LandingHeroReplay from './LandingHeroReplay.svelte';
 	import LandingHeroTerminal from './LandingHeroTerminal.svelte';
 	import {
 		Button,
@@ -300,16 +301,25 @@
 	}
 
 	$effect(() => {
-		if (!chapterText) {
+		if (!chapterText || !panel) {
 			return;
 		}
 
-		const observer = new IntersectionObserver(([entry]) => {
-			inView = entry.isIntersecting;
+		// Start when the text enters, but let the artwork keep playing below it on phones.
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (entry.target === chapterText && entry.isIntersecting) {
+					inView = true;
+				} else if (entry.target === panel && !entry.isIntersecting) {
+					inView = false;
+				}
+			}
+
 			untrack(follow);
 		});
 
 		observer.observe(chapterText);
+		observer.observe(panel);
 
 		return () => observer.disconnect();
 	});
@@ -502,8 +512,19 @@
 		chatWhole = false;
 	}
 
-	// Plays the pictured app's setup again, from its start.
-	function replay() {
+	function replayHub() {
+		inView = true;
+		stopTour();
+		played.hub = false;
+		hubStep = 'page';
+		stage = 'estimating';
+		downloaded = 0;
+		checked = false;
+		follow();
+	}
+
+	function replayApp() {
+		inView = true;
 		const app = APP_TOURS[API_APPS[apiApp].name];
 
 		if (!app) {
@@ -762,7 +783,7 @@
 					aria-hidden="true"
 					style:--hero-zoom={told ? LANDING_HERO_STORY.zoom : undefined}
 					class="mac-picture {told
-						? 'col-start-1 row-start-2 md:col-start-2 md:row-start-auto'
+						? 'pointer-events-none col-start-1 row-start-2 md:col-start-2 md:row-start-auto'
 						: ''} flex w-75 flex-col gap-2.5 justify-self-center [zoom:var(--hero-zoom,1)] max-sm:[--hero-zoom:0.92] md:self-start lg:w-max"
 				>
 					<div
@@ -962,7 +983,7 @@
 			{#if told?.scene === 'chat' || told?.scene === 'hub'}
 				<div
 					data-os-only="mac other"
-					class="hero-chat col-start-1 row-start-2 flex h-[28rem] flex-col gap-4 md:absolute md:top-9 md:right-(--scene-r) md:bottom-14 md:left-(--scene-l) md:col-auto md:row-auto md:h-auto md:gap-9"
+					class="hero-chat relative col-start-1 row-start-2 flex h-[28rem] flex-col gap-4 max-md:mb-8 md:absolute md:top-9 md:right-(--scene-r) md:bottom-14 md:left-(--scene-l) md:col-auto md:row-auto md:h-auto md:gap-9"
 				>
 					<!-- The stories to pick from, over the window while it shows the
 				     chat; the models' page keeps their room, so the window does
@@ -990,9 +1011,16 @@
 						page={scene === 'hub' ? 'hub' : 'chat'}
 						hub={hubStep}
 						play={chatOpen}
-						done={chatWhole}
+						bind:done={chatWhole}
 						story={chatStory}
 					/>
+					<div class="absolute top-full mt-2 flex w-full justify-center">
+						{#if scene === 'chat'}
+							<LandingHeroReplay shown={chatWhole} onclick={() => pickStory(chatStory)} />
+						{:else}
+							<LandingHeroReplay shown={stage === 'done'} onclick={replayHub} />
+						{/if}
+					</div>
 				</div>
 			{/if}
 
@@ -1001,19 +1029,22 @@
 			{#if told?.scene === 'apps'}
 				<div
 					data-os-only="mac other"
-					aria-hidden="true"
 					class="hero-apps col-start-1 row-start-2 flex h-[30rem] flex-col items-center gap-5 [zoom:0.75] md:absolute md:top-14 md:right-(--scene-r) md:bottom-10 md:left-(--scene-l) md:col-auto md:row-auto md:h-auto md:[zoom:1]"
 				>
 					<div bind:this={apps} style:--widest="{widest}px" class="group relative w-full flex-1">
 						{#each API_APPS as app, i (app.name)}
-							<div data-shown={i === apiApp || undefined} class="app absolute inset-0 flex">
+							<div
+								inert={i !== apiApp}
+								data-shown={i === apiApp || undefined}
+								class="app absolute inset-0 flex"
+							>
 								<LandingHeroAppPicture
 									name={app.name}
 									hermes={hermesStage}
 									zed={zedStage}
 									play={i === apiApp && inView}
 									run={piRun}
-									onreplay={replay}
+									onreplay={replayApp}
 								/>
 							</div>
 						{/each}
@@ -1023,9 +1054,9 @@
 							<Button
 								size="icon"
 								variant="ghost"
-								tabindex={-1}
+								aria-label={by === -1 ? 'Previous app' : 'Next app'}
 								onclick={() => turnApp(by)}
-								class="absolute top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 {side}"
+								class="absolute top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 {side}"
 							>
 								<Icon />
 							</Button>
@@ -1035,7 +1066,6 @@
 						{#each API_APPS as app, i (app.name)}
 							<button
 								type="button"
-								tabindex="-1"
 								title={app.name}
 								data-shown={i === apiApp || undefined}
 								onclick={() => (apiApp = i)}

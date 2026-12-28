@@ -3,6 +3,7 @@
      lists the step numbers shown so far, or null when every line shows. -->
 <script lang="ts">
 	import { commandWords } from './LandingCommand.svelte';
+	import LandingHeroReplay from './LandingHeroReplay.svelte';
 	import { Tabs } from '@ggml-org/llama-ui';
 	import { LANDING_TERMINAL_TABS, type LandingTerminalLine } from '$lib/constants';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -42,6 +43,7 @@
 
 	// Tabs advance on their own until the visitor picks one.
 	let auto = true;
+	let run = $state(0);
 
 	// Tabs typed out once already; going back to one shows it as it ended.
 	const played = new SvelteSet<LandingTerminalLine[]>();
@@ -60,7 +62,14 @@
 		return [...text.matchAll(/\S+\s*/g)].map((m) => m.index + m[0].length);
 	}
 
+	function replay() {
+		auto = false;
+		played.delete(lines);
+		run++;
+	}
+
 	$effect(() => {
+		void run;
 		const playing = lines;
 
 		progress = null;
@@ -226,6 +235,7 @@
 			{/each}
 		</div>
 	</div>
+	<LandingHeroReplay shown={played.has(lines)} onclick={replay} />
 </div>
 
 <style>

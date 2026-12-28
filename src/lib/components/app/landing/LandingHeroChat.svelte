@@ -41,7 +41,7 @@
 
 	let {
 		class: className = '',
-		done = false,
+		done = $bindable(false),
 		hub = 'page',
 		page = 'chat',
 		play = false,
@@ -126,7 +126,13 @@
 		}
 		at(sentAt, () => (sent = true));
 		for (let i = 1; i <= words; i++) {
-			at(sentAt + thinkMs + i * tokenMs, () => (streamed = i));
+			at(sentAt + thinkMs + i * tokenMs, () => {
+				streamed = i;
+
+				if (i === words) {
+					done = true;
+				}
+			});
 		}
 
 		return () => timers.forEach(clearTimeout);

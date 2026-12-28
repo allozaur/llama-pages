@@ -5,8 +5,8 @@
 	// December 2026).
 	import LandingHeroHermes from './LandingHeroHermes.svelte';
 	import LandingHeroPi from './LandingHeroPi.svelte';
+	import LandingHeroReplay from './LandingHeroReplay.svelte';
 	import LandingHeroZed from './LandingHeroZed.svelte';
-	import { RotateCcw } from '@lucide/svelte';
 	import type { LandingHeroHermesStage, LandingHeroZedStage } from '$lib/constants';
 
 	interface Props {
@@ -14,7 +14,7 @@
 		hermes?: LandingHeroHermesStage;
 		name: string;
 		// Plays the app's setup again.
-		onreplay?: () => void;
+		onreplay: () => void;
 		// Runs the app's animation, where it has its own.
 		play?: boolean;
 		// Counts up to play Pi's again.
@@ -61,16 +61,7 @@
 			</span>
 		</span>
 	{/if}
-	<button
-		type="button"
-		tabindex="-1"
-		data-shown={finished || undefined}
-		onclick={onreplay}
-		class="replay flex flex-none items-center gap-1 rounded-md px-2 py-1 text-xs"
-	>
-		<RotateCcw class="size-3" />
-		Replay
-	</button>
+	<LandingHeroReplay shown={finished} onclick={onreplay} />
 </span>
 
 <style>
@@ -78,22 +69,6 @@
 	.picture {
 		font-size: 0.8125rem;
 		line-height: 1.5;
-	}
-
-	/* Replay: a ghost of a button under the app, once its setup has played. */
-	.replay {
-		opacity: 0;
-		pointer-events: none;
-		transition: opacity 200ms var(--ease-out-quint);
-	}
-
-	.replay[data-shown] {
-		opacity: 0.35;
-		pointer-events: auto;
-	}
-
-	.replay[data-shown]:hover {
-		opacity: 0.8;
 	}
 
 	/* VS Code's dark theme: keywords, a function name, the completion ghosted
