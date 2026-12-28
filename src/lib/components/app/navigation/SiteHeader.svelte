@@ -48,7 +48,7 @@
 	}
 </script>
 
-<header class="mx-auto flex w-full max-w-6xl items-center justify-between p-6 md:px-12">
+<header class="mx-auto flex w-full max-w-layout items-center justify-between p-6 md:px-12">
 	<!-- Left: the logo (home) plus permanent site nav. A vertical hairline after
 	     the logo separates brand from nav, so the link doesn't read as part of
 	     the wordmark. "Models" always links to the catalog and is highlighted while
@@ -88,13 +88,10 @@
 		     own app, the one thing here that changes with them. -->
 		<LlamaConnection />
 
-		{#if onDocs}
-			<GitHubLink href={LLAMA_CPP_REPO_URL} stars={stars?.[LLAMA_CPP_REPO_URL]} />
-		{:else}
-			{#each APP_REPOS as r (r.url)}
-				<GitHubLink href={r.url} stars={stars?.[r.url]} os={r.os} />
-			{/each}
-		{/if}
+		{#each APP_REPOS as r (r.os)}
+			{@const href = onDocs ? LLAMA_CPP_REPO_URL : r.url}
+			<GitHubLink {href} stars={stars?.[href]} os={r.os} />
+		{/each}
 
 		<!-- A ghost Button, not ActionIcon, whose hover stays transparent. -->
 		<Tooltip.Provider>

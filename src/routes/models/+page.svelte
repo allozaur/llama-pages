@@ -40,7 +40,7 @@
 
 <Tooltip.Provider>
 	<main
-		class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 pt-12 pb-24 md:gap-20 md:px-12 md:pt-20"
+		class="mx-auto flex w-full max-w-layout flex-col gap-16 px-6 pt-12 pb-24 md:gap-20 md:px-12 md:pt-20"
 	>
 		<header class="flex max-w-2xl flex-col gap-4">
 			<div class="flex flex-col gap-1">

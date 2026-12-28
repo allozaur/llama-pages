@@ -16,7 +16,7 @@ Once downloaded, you can click on the model, which opens chat options. Depending
 
 Hugging Face Hub hosts thousands of Llama compatible models you can use with the app. You can get started with any of them by clicking "Use this Model" → Llama. This will automatically download the model.
 
-<video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/llama-lfm.mp4" aria-label="Using a model from the Hub" autoplay muted loop playsinline controls></video>
+<video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/llama-lfm.mp4" width="2540" height="2160" aria-label="Using a model from the Hub" autoplay muted loop playsinline controls></video>
 
 ### Llama CLI
 

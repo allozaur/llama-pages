@@ -22,7 +22,7 @@
 		aside,
 		children,
 		class: className = '',
-		headerClass = 'mb-10 max-w-2xl',
+		headerClass = 'mb-8 max-w-2xl md:mb-10',
 		intro,
 		kicker,
 		title,
@@ -30,12 +30,12 @@
 	}: Props = $props();
 </script>
 
-<section class="py-20 {className}" {...rest}>
+<section class="py-14 md:py-20 {className}" {...rest}>
 	<div class="flex flex-col gap-4 {headerClass}">
 		{#if kicker}<p class="figure-kicker">{kicker}</p>{/if}
 		<h2 class="text-3xl leading-tight font-semibold tracking-tight">{@render title()}</h2>
 		{#if intro}
-			<p class="text-lg leading-relaxed text-pretty">{@render intro()}</p>
+			<p class="text-base leading-relaxed text-pretty md:text-lg">{@render intro()}</p>
 		{/if}
 		{#if aside}
 			<p class="text-sm leading-relaxed text-muted-foreground">{@render aside()}</p>

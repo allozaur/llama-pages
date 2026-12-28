@@ -275,7 +275,7 @@
 	<span class="font-mono text-[0.9em]">^</span> arrow there to show hidden icons.
 {/snippet}
 
-<main class="mx-auto w-full max-w-6xl px-6 md:px-12">
+<main class="mx-auto w-full max-w-layout px-6 md:px-12">
 	<section class="flex flex-col items-center gap-4 pt-16 pb-12 text-center md:pt-24">
 		<h1 class="text-4xl leading-tight font-semibold tracking-tight">Your download is starting</h1>
 
