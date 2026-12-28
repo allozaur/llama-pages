@@ -1,4 +1,4 @@
-import type { Build, Size } from '$lib/catalog';
+import { type Build, quantRowsFor, type Size } from '$lib/catalog';
 import type { LlamaModel } from '$lib/docs/llama-app';
 
 export type LocalModelMatch = {
@@ -44,6 +44,30 @@ export function matchesBuild(model: LocalModelMatch, build: Build): boolean {
 		model.repo === build.repo.toLowerCase() &&
 		!!model.quant &&
 		model.quant === build.quant?.toUpperCase()
+	);
+}
+
+// A local model without a quant counts as the repo's first build, Llama's default.
+export function localForBuild(size: Size, build: Build, localModels: LocalModelMatch[]) {
+	return (
+		localModels.find((model) => matchesBuild(model, build)) ??
+		localModels.find(
+			(model) =>
+				!model.quant &&
+				model.repo === build.repo.toLowerCase() &&
+				size.builds.find((b) => b.repo === build.repo) === build
+		)
+	);
+}
+
+export function hasLocalSmallerQuant(size: Size, models: LlamaModel[] | null): boolean {
+	const local = modelsForSize(size, models);
+
+	return (
+		local.length > 0 &&
+		quantRowsFor(size)
+			.slice(1)
+			.some((row) => row.builds.some((build) => localForBuild(size, build, local)))
 	);
 }
 
