@@ -63,11 +63,7 @@
 </script>
 
 {#if showHeader}
-	<!-- Named, so navigation's cross-fade leaves it in place. -->
-	<div
-		style:--unveil-step={LANDING_HERO_UNVEIL.page}
-		class="site-header-bar unveil-fade [view-transition-name:site-header]"
-	>
+	<div style:--unveil-step={LANDING_HERO_UNVEIL.page} class="site-header-bar unveil-fade">
 		<SiteHeader />
 	</div>
 {/if}
@@ -77,7 +73,10 @@
 <ModeWatcher />
 
 <!-- Every page fades in with the header; the homepage times its own parts. -->
-<div style:--unveil-step={LANDING_HERO_UNVEIL.page} class={{ 'unveil-fade': !isHome }}>
+<div
+	style:--unveil-step={LANDING_HERO_UNVEIL.page}
+	class={['[view-transition-name:page]', { 'unveil-fade': !isHome }]}
+>
 	{@render children()}
 </div>
 

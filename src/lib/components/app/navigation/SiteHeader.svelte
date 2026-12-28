@@ -88,13 +88,10 @@
 		     own app, the one thing here that changes with them. -->
 		<LlamaConnection />
 
-		{#if onDocs}
-			<GitHubLink href={LLAMA_CPP_REPO_URL} stars={stars?.[LLAMA_CPP_REPO_URL]} />
-		{:else}
-			{#each APP_REPOS as r (r.url)}
-				<GitHubLink href={r.url} stars={stars?.[r.url]} os={r.os} />
-			{/each}
-		{/if}
+		{#each APP_REPOS as r (r.os)}
+			{@const href = onDocs ? LLAMA_CPP_REPO_URL : r.url}
+			<GitHubLink {href} stars={stars?.[href]} os={r.os} />
+		{/each}
 
 		<!-- A ghost Button, not ActionIcon, whose hover stays transparent. -->
 		<Tooltip.Provider>

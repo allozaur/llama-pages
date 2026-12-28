@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Badge, Button } from '@ggml-org/llama-ui';
 	import { Star } from '@lucide/svelte';
+	import { cubicInOut } from 'svelte/easing';
 
 	// `os` is passed through as `data-os-only` (see app.css), for the
 	// header's per-OS links.
@@ -18,6 +19,15 @@
 			? new Intl.NumberFormat('en', { maximumFractionDigits: 1, notation: 'compact' }).format(stars)
 			: null
 	);
+
+	function resizeCount(node: HTMLElement) {
+		const width = node.getBoundingClientRect().width;
+
+		return {
+			css: (t: number) => `width: ${width * cubicInOut(t)}px; opacity: ${Math.max(0, 2 * t - 1)}`,
+			duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
+		};
+	}
 </script>
 
 <!-- External GitHub URLs; resolve() is for the app's own routes.
@@ -39,7 +49,11 @@
 	{#if formatted}
 		<Badge class="tabular-nums" variant="secondary">
 			<Star aria-hidden="true" class="fill-current" />
-			{formatted}
+			<span class="flex">
+				{#key formatted}
+					<span class="flex justify-end" transition:resizeCount>{formatted}</span>
+				{/key}
+			</span>
 		</Badge>
 	{/if}
 </Button>

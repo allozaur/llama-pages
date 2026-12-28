@@ -165,15 +165,21 @@
 /* Client-side navigation: the old page fades out quickly, the new one in at
    the entrance's pace. */
 :root {
+	/* Only the page cross-fades. The header stays live as the star count changes. */
+	view-transition-name: none;
 	--route-fade-out: 150ms;
 	--route-fade-in: 500ms;
 }
 
-::view-transition-old(root) {
+::view-transition-group(page) {
+	animation: none;
+}
+
+::view-transition-old(page) {
 	animation: route-fade-out var(--route-fade-out) var(--ease-out-quint) both;
 }
 
-::view-transition-new(root) {
+::view-transition-new(page) {
 	animation: unveil-fade var(--route-fade-in) var(--ease-out-quint) var(--route-fade-out) both;
 }
 
