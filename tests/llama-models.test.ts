@@ -1,6 +1,7 @@
 import type { Size } from '../src/lib/catalog';
 import { fetchLlamaModels, type LlamaModel } from '../src/lib/docs/llama-app';
 import {
+	hasLocalSmallerQuant,
 	localModelLabel,
 	localQuantLabels,
 	matchesBuild,
@@ -24,6 +25,25 @@ function model(id: string, status = 'unloaded', aliases: string[] = []): LlamaMo
 afterEach(() => vi.unstubAllGlobals());
 
 describe('catalog matching', () => {
+	test('expands only for local builds below the highest bit depth', () => {
+		const smallerFirst = { ...size, builds: [...size.builds].reverse() };
+
+		expect(hasLocalSmallerQuant(smallerFirst, null)).toBe(false);
+		expect(hasLocalSmallerQuant(smallerFirst, [model('example/model-GGUF:Q8_0')])).toBe(false);
+		expect(hasLocalSmallerQuant(smallerFirst, [model('example/model-GGUF:Q4_0')])).toBe(true);
+		expect(
+			hasLocalSmallerQuant(size, [model('custom', 'loaded', ['example/model-GGUF:Q4_0'])])
+		).toBe(true);
+		expect(hasLocalSmallerQuant(size, [model('other/model-GGUF:Q4_0')])).toBe(false);
+	});
+
+	test('uses the same default build as the badge for an unqualified local model', () => {
+		const local = [model('example/model-GGUF')];
+
+		expect(hasLocalSmallerQuant(size, local)).toBe(false);
+		expect(hasLocalSmallerQuant({ ...size, builds: [...size.builds].reverse() }, local)).toBe(true);
+	});
+
 	test('keeps loaded status specific to its quantization', () => {
 		const matches = modelsForSize(size, [
 			model('example/model-GGUF:Q8_0', 'loaded'),

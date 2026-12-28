@@ -23,7 +23,7 @@
 		type Size
 	} from '$lib/catalog';
 	import CopyButton from '$lib/components/app/misc/CopyButton.svelte';
-	import { matchesBuild, modelChatUrl, modelsForSize } from '$lib/models/local-models';
+	import { localForBuild, modelChatUrl, modelsForSize } from '$lib/models/local-models';
 	import { deviceInfo } from '$lib/stores/device/index.svelte';
 	import { llamaModels } from '$lib/stores/llama-models';
 
@@ -53,19 +53,6 @@
 		return bytes.length > 1 && min !== max ? { max, min } : null;
 	});
 	const localModels = $derived(modelsForSize(size, $llamaModels.models));
-
-	// A local model without a quant counts as the repo's first build, Llama's default.
-	function localFor(build: Build) {
-		return (
-			localModels.find((model) => matchesBuild(model, build)) ??
-			localModels.find(
-				(model) =>
-					!model.quant &&
-					model.repo === build.repo.toLowerCase() &&
-					size.builds.find((b) => b.repo === build.repo) === build
-			)
-		);
-	}
 
 	function install(build: Build) {
 		// a no-op without the app; the dialog's download covers that case
@@ -137,7 +124,7 @@
 			<ModelQuantRow bitDepth={row.bitDepth} memGb={rowMem(row.builds)}>
 				{#each row.builds as build (build.repo + build.quant)}
 					{@const label = build.quant?.toUpperCase() ?? 'GGUF'}
-					{@const local = localFor(build)}
+					{@const local = localForBuild(size, build, localModels)}
 					<span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5">
 						{#if local}
 							<ModelsCatalogLocalBadge loaded={local.loaded} />

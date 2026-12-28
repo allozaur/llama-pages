@@ -22,6 +22,8 @@
 		sizeLabel
 	} from '$lib/catalog';
 	import { ModelsCatalogInstallDialog, ModelsCatalogSize } from '$lib/components/app';
+	import { hasLocalSmallerQuant } from '$lib/models/local-models';
+	import { llamaModels } from '$lib/stores/llama-models';
 
 	let { data }: { data: PageData } = $props();
 	const family = $derived(data.family);
@@ -37,10 +39,11 @@
 	// own copy by platform, see InstallDialog.
 	let run = $state<{ build: Build; label: string } | null>(null);
 
-	// Whether to also show each size's smaller quantized builds. Off by default:
-	// every size offers its canonical (highest-precision) build, and lower
-	// quants are opt-in -- mirroring the app, where they're strictly fallbacks.
-	let showQuantized = $state(false);
+	let quantizedChoice = $state<Record<string, boolean | undefined>>({});
+	const showQuantized = $derived(
+		quantizedChoice[family.name] ??
+			family.sizes.some((size) => hasLocalSmallerQuant(size, $llamaModels.models))
+	);
 	const hasQuantized = $derived(family.sizes.some((s) => s.builds.length > 1));
 </script>
 
@@ -149,7 +152,12 @@
 							Less memory, at a small cost in quality
 						</span>
 					</span>
-					<Switch bind:checked={showQuantized} aria-describedby="quantized-hint" />
+					<Switch
+						bind:checked={
+							() => showQuantized, (checked) => (quantizedChoice[family.name] = checked)
+						}
+						aria-describedby="quantized-hint"
+					/>
 				</label>
 			{/if}
 			{#each family.sizes as size (size.params)}
