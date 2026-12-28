@@ -40,11 +40,8 @@
 		oninstall: (b: Build, s: Size) => void;
 	} = $props();
 
-	// Smaller quants are fallbacks: shown on request or when already local.
-	const shown = $derived(
-		showQuantized ? size.builds : size.builds.filter((build, i) => i === 0 || localFor(build))
-	);
-
+	const rows = $derived(quantRowsFor(size));
+	const shown = $derived(showQuantized ? rows : rows.slice(0, 1));
 	const capabilities = $derived(capabilitiesForSize(size));
 	const contextLength = $derived(contextLengthFor(size));
 	const id = $derived(idPartsFor(size));
@@ -136,16 +133,16 @@
 	</div>
 
 	<ModelQuantOptions>
-		{#each quantRowsFor({ ...size, builds: shown }) as row (row.bitDepth)}
+		{#each shown as row (row.bitDepth)}
 			<ModelQuantRow bitDepth={row.bitDepth} memGb={rowMem(row.builds)}>
 				{#each row.builds as build (build.repo + build.quant)}
 					{@const label = build.quant?.toUpperCase() ?? 'GGUF'}
 					{@const local = localFor(build)}
-					<span class="inline-flex items-center gap-3">
+					<span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5">
 						{#if local}
 							<ModelsCatalogLocalBadge loaded={local.loaded} />
 						{/if}
-						<span class="flex items-baseline gap-2 tabular-nums">
+						<span class="flex items-baseline gap-2 whitespace-nowrap tabular-nums">
 							<span class="font-mono text-xs font-medium">{label}</span>
 							<span class="text-xs text-muted-foreground">{displaySize(build.sizeBytes)}</span>
 						</span>

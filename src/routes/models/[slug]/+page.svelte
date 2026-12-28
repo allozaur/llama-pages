@@ -122,7 +122,7 @@
 				{/if}
 			</div>
 
-			<div class="flex flex-wrap items-center gap-1.5">
+			<div class="flex flex-wrap items-center gap-1.5 [&>[data-slot=metadata-chip]]:divide-divider">
 				<ModelMetadataItem label="Parameters" value={summarizeSizes(family.sizes.map(paramsFor))} />
 				{#if context}
 					<ModelMetadataItem label="Context" value={context.toLocaleString('en-US')} />
