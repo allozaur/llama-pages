@@ -111,9 +111,8 @@
 	// while the section is in view. `track` is the hero's banner, for the
 	// header (placeHeader).
 	let track: HTMLElement | undefined = $state();
+	let chapterText: HTMLElement | undefined = $state();
 	let inView = $state(false);
-	// Whether the chapter has been in view: its scene stays from then on.
-	let seen = $state(false);
 
 	let panel: HTMLElement | undefined = $state();
 	// The story's cursor, placed in the banner.
@@ -198,9 +197,7 @@
 		});
 	});
 
-	// The hero shows the menu; the chapters their scene once first in view, and
-	// nothing before, so it comes in as they arrive and stays.
-	const scene = $derived(!told ? 'menu' : seen ? told.scene : 'none');
+	const scene = $derived(told?.scene ?? 'menu');
 	// The apps in the API scene.
 	const API_APPS = LANDING_CLIENTS.flatMap((client) => client.apps ?? []);
 	// The one pictured, by its place among them.
@@ -302,35 +299,17 @@
 		}
 	}
 
-	// Reveal the artwork on first intersection. Start the tour once the panel
-	// is fully visible or fills most of the viewport, and stop it below OUT.
-	const FULL = 0.99;
-	const FILL = 0.8;
-	const OUT = 0.4;
-	const STEP = 0.05;
-	const STEPS = [...Array.from({ length: Math.round(1 / STEP) }, (_, i) => i * STEP), FULL];
-
 	$effect(() => {
-		if (!told || !panel) {
+		if (!chapterText) {
 			return;
 		}
 
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				const ratio = entry.intersectionRatio;
-				const fills =
-					!!entry.rootBounds &&
-					entry.intersectionRect.height >=
-						Math.min(entry.boundingClientRect.height * FULL, entry.rootBounds.height * FILL);
+		const observer = new IntersectionObserver(([entry]) => {
+			inView = entry.isIntersecting;
+			untrack(follow);
+		});
 
-				inView = ratio >= FULL || fills || (inView && ratio >= OUT);
-				seen ||= entry.isIntersecting;
-				untrack(follow);
-			},
-			{ threshold: STEPS }
-		);
-
-		observer.observe(panel);
+		observer.observe(chapterText);
 
 		return () => observer.disconnect();
 	});
@@ -730,8 +709,9 @@
 			     when `flipped`; over the scene on phones. -->
 			{#if told}
 				<div
+					bind:this={chapterText}
 					class={[
-						'z-1 flex flex-col justify-center gap-4 *:max-w-md md:absolute md:inset-y-0 md:w-1/3',
+						'z-1 flex flex-col gap-4 *:max-w-md md:absolute md:top-1/2 md:w-1/3 md:-translate-y-1/2',
 						flipped ? 'md:right-0 md:pl-8' : 'md:left-0 md:pr-8'
 					]}
 				>
@@ -1031,7 +1011,7 @@
 									name={app.name}
 									hermes={hermesStage}
 									zed={zedStage}
-									play={i === apiApp && scene === 'apps'}
+									play={i === apiApp && inView}
 									run={piRun}
 									onreplay={replay}
 								/>
