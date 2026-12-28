@@ -4,7 +4,7 @@ Llama App is a desktop app (built on llama.cpp) that lets you download and run l
 
 The app lives in your Mac's menu bar or Windows system tray. Choose from models recommended for your platform, download one, and start chatting. Click the link on the [main page](https://llama.app/) to install the app. Once downloaded the app, pick the [model of your choice on Hugging Face Hub](https://huggingface.co/models?apps=llama-app&sort=trending), or simply pick one of the model recommendations on the app.
 
-<video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/llama-lfm.mp4" aria-label="Using a model from the Hub" autoplay muted loop playsinline controls></video>
+<video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/llama-lfm.mp4" width="2540" height="2160" aria-label="Using a model from the Hub" autoplay muted loop playsinline controls></video>
 
 ## Command-line tools
 

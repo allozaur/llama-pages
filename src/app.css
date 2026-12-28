@@ -175,6 +175,13 @@
 	animation: none;
 }
 
+/* Keep the snapshot at natural size if media changes the page height mid-fade. */
+::view-transition-old(page),
+::view-transition-new(page) {
+	object-fit: none;
+	object-position: top left;
+}
+
 ::view-transition-old(page) {
 	animation: route-fade-out var(--route-fade-out) var(--ease-out-quint) both;
 }
