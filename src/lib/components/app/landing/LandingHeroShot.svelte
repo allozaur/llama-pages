@@ -302,10 +302,8 @@
 		}
 	}
 
-	// A chapter comes into view once its banner is all on screen (FULL: a hair
-	// under, for subpixel edges), or fills FILL of the screen where it is about
-	// as tall, as on phones, and leaves once less than OUT is. Checked every
-	// STEP of the way in.
+	// Reveal the artwork on first intersection. Start the tour once the panel
+	// is fully visible or fills most of the viewport, and stop it below OUT.
 	const FULL = 0.99;
 	const FILL = 0.8;
 	const OUT = 0.4;
@@ -326,7 +324,7 @@
 						Math.min(entry.boundingClientRect.height * FULL, entry.rootBounds.height * FILL);
 
 				inView = ratio >= FULL || fills || (inView && ratio >= OUT);
-				seen ||= inView;
+				seen ||= entry.isIntersecting;
 				untrack(follow);
 			},
 			{ threshold: STEPS }
